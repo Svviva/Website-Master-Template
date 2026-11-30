@@ -2,7 +2,7 @@
 name: "Nylon Coach Jacket"
 name_ar: "جاكيت كوتش نايلون"
 category: "outerwear"
-price: 349
+price: 550
 image: "/images/products/nylon-coach-jacket.svg"
 colors:
   - { name: "Black", name_ar: "أسود", hex: "#151515" }

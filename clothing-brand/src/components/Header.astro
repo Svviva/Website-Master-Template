@@ -1,6 +1,6 @@
 ---
 import site from '../data/site.json';
-import { brand, href, pick, t, type Lang } from '../i18n';
+import { arabicEnabled, brand, href, pick, t, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t[lang];
@@ -13,7 +13,7 @@ const nav = [
   { path: '/faq/', label: s.nav.faq },
   { path: '/contact/', label: s.nav.contact },
 ];
-const ticker = [s.ticker[0] + ' — ' + pick(site, 'dropName', lang), s.ticker[1], s.ticker[2], `${s.ticker[3]} ${pick(site, 'city', lang)}`];
+const ticker = [s.ticker[0] + ' — ' + pick(site, 'dropName', lang), s.ticker[1], s.ticker[2], s.ticker[3]];
 ---
 <div class="ticker" aria-hidden="true"><div class="ticker-track">{[0, 1, 2, 3].map(() => ticker.map(x => <span>{x}<i>✦</i></span>))}</div></div>
 <header class="hdr">
@@ -25,7 +25,7 @@ const ticker = [s.ticker[0] + ' — ' + pick(site, 'dropName', lang), s.ticker[1
       </ul>
     </nav>
     <div class="hdr-actions">
-      <a class="lang" href={other} hreflang={lang === 'ar' ? 'en' : 'ar'} aria-label={s.langSwitchLabel}>{s.langSwitch}</a>
+      {arabicEnabled && <a class="lang" href={other} hreflang={lang === 'ar' ? 'en' : 'ar'} aria-label={s.langSwitchLabel}>{s.langSwitch}</a>}
       <a class="btn btn-sm" href={href(lang, '/shop/')}>{s.nav.shop}</a>
       <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label={s.menu}><span></span><span></span></button>
     </div>

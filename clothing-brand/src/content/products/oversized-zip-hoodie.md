@@ -2,7 +2,7 @@
 name: "Oversized Zip Hoodie"
 name_ar: "هودي بسحاب واسع"
 category: "hoodies"
-price: 319
+price: 500
 image: "/images/products/oversized-zip-hoodie.svg"
 colors:
   - { name: "Graphite", name_ar: "جرافيت", hex: "#3a3a3a" }

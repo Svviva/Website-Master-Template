@@ -2,7 +2,7 @@
 name: "Static Graphic Tee"
 name_ar: "تيشيرت ستاتيك"
 category: "tees"
-price: 159
+price: 280
 image: "/images/products/static-graphic-tee.svg"
 colors:
   - { name: "White", name_ar: "أبيض", hex: "#f2efe8" }

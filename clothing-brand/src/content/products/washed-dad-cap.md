@@ -2,7 +2,7 @@
 name: "Washed Dad Cap"
 name_ar: "كاب مغسول"
 category: "accessories"
-price: 99
+price: 150
 image: "/images/products/washed-dad-cap.svg"
 colors:
   - { name: "Bone", name_ar: "عظمي", hex: "#d9d2c3" }

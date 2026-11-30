@@ -2,7 +2,7 @@
 name: "Utility Cargo Pants"
 name_ar: "بنطال كارجو عملي"
 category: "bottoms"
-price: 259
+price: 400
 image: "/images/products/utility-cargo-pants.svg"
 colors:
   - { name: "Olive", name_ar: "زيتي", hex: "#4a4f3a" }

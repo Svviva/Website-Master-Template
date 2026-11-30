@@ -8,14 +8,16 @@ const socials = [
   { url: site.instagramUrl, label: 'Instagram' },
   { url: site.tiktokUrl, label: 'TikTok' },
   { url: site.snapchatUrl, label: 'Snapchat' },
+  { url: site.twitterUrl, label: 'X' },
   { url: waLink(s.waEnquiry(brand(lang))), label: 'WhatsApp' },
 ].filter(x => x.url);
 ---
 <footer class="ftr">
+  <div class="kente" aria-hidden="true"></div>
   <div class="wrap">
     <p class="ftr-big" aria-hidden="true">{brand(lang)}</p>
     <div class="ftr-grid">
-      <p class="muted">{pick(site, 'tagline', lang)}</p>
+      <div><p class="muted">{pick(site, 'tagline', lang)}</p><p class="made-in"><span class="kente kente-sm" aria-hidden="true"></span>{s.madeIn}</p></div>
       <ul>
         <li><a href={href(lang, '/shop/')}>{s.nav.shop}</a></li>
         <li><a href={href(lang, '/about/')}>{s.nav.about}</a></li>

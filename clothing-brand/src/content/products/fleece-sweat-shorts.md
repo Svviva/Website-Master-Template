@@ -2,7 +2,7 @@
 name: "Fleece Sweat Shorts"
 name_ar: "شورت فليس"
 category: "bottoms"
-price: 169
+price: 220
 image: "/images/products/fleece-sweat-shorts.svg"
 colors:
   - { name: "Heather Grey", name_ar: "رمادي", hex: "#8d8d8d" }

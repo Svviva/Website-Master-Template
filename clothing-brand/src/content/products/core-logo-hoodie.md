@@ -2,7 +2,7 @@
 name: "Core Logo Hoodie"
 name_ar: "هودي الشعار الأساسي"
 category: "hoodies"
-price: 289
+price: 450
 image: "/images/products/core-logo-hoodie.svg"
 colors:
   - { name: "Charcoal", name_ar: "فحمي", hex: "#2b2b2b" }

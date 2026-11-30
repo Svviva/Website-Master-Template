@@ -6,7 +6,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t[lang];
 const wa = waLink(s.waEnquiry(brand(lang)));
-const links = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl]].filter(([, u]) => u);
+const links = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl], ['X', site.twitterUrl]].filter(([, u]) => u);
 ---
 <Base lang={lang} title={s.contactTitle}>
   <section class="page-head">

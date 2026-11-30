@@ -12,7 +12,7 @@ const all = (await getCollection('products')).sort((a, b) => a.data.order - b.da
 const featured = all.filter(p => p.data.featured).slice(0, 4);
 const catImage = (c: string) => all.find(p => p.data.category === c)?.data.image;
 const wa = waLink(s.waEnquiry(brand(lang)));
-const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl]].filter(([, u]) => u);
+const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl], ['X', site.twitterUrl]].filter(([, u]) => u);
 ---
 <Base lang={lang}>
   <section class="hero">
@@ -31,6 +31,7 @@ const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], [
         <img src={featured[1]?.data.image ?? all[0]?.data.image} alt="" width="400" height="400" />
       </div>
     </div>
+    <div class="kente" aria-hidden="true"></div>
   </section>
 
   <section class="sec">

@@ -15,6 +15,9 @@ export const brand = (lang: Lang) => pick(site, 'brandName', lang);
 export const price = (n: number, lang: Lang) =>
   lang === 'ar' ? `${n.toLocaleString('en-US')} ${site.currency_ar}` : `${site.currency} ${n.toLocaleString('en-US')}`;
 
+/** Arabic pages are built only when `arabicEnabled` is true in site.json. */
+export const arabicEnabled = site.arabicEnabled === true;
+
 export const waDigits = () => (site.whatsappNumber || '').replace(/[^0-9]/g, '');
 export const waLink = (text: string) => (waDigits() ? `https://wa.me/${waDigits()}?text=${encodeURIComponent(text)}` : '');
 
@@ -26,10 +29,10 @@ export const t = {
     menu: 'Menu',
     skip: 'Skip to content',
     heroKicker: 'out now',
-    heroTitle: ['Made for', 'the streets'],
+    heroTitle: ['Rep the', 'culture'],
     heroCta: 'Shop the drop',
     orderWa: 'Order on WhatsApp',
-    ticker: ['New drop', 'Order on WhatsApp', 'Limited pieces', 'Delivery across'],
+    ticker: ['New drop', 'Order on WhatsApp', 'Proudly Ghanaian', 'Limited pieces'],
     featured: 'The drop',
     viewAll: 'View all',
     categoriesTitle: 'Shop by category',
@@ -41,7 +44,7 @@ export const t = {
       ['We confirm & deliver', 'We reply to confirm payment and delivery.'],
     ],
     followTitle: 'Follow the brand',
-    followText: 'New drops, restocks and fits land on our socials first.',
+    followText: 'New drops, restocks and fit pics land on our socials first. Tag us when you rep.',
     badges: { new: 'New', limited: 'Limited', soldOut: 'Sold out' },
     shopTitle: 'Shop all',
     shopIntro: 'Every piece in the current collection.',
@@ -71,8 +74,10 @@ export const t = {
     faq: [
       ['How do I order?', 'Open any product, pick your size and colour, then tap “Order on WhatsApp”. We confirm everything in the chat.'],
       ['How do our fits run?', 'Tees and hoodies are cut oversized. If you prefer a regular fit, go one size down.'],
+      ['Can I pay with Mobile Money?', 'Payment options are confirmed in the WhatsApp chat when you order. See Payment below.'],
     ],
     footerRights: 'All rights reserved.',
+    madeIn: 'Proudly Ghanaian',
   },
   ar: {
     nav: { shop: 'المتجر', new: 'الجديد', about: 'من نحن', faq: 'المقاسات والأسئلة', contact: 'تواصل' },
@@ -81,10 +86,10 @@ export const t = {
     menu: 'القائمة',
     skip: 'انتقل إلى المحتوى',
     heroKicker: 'متوفر الآن',
-    heroTitle: ['صُنع', 'للشارع'],
+    heroTitle: ['مثّل', 'الثقافة'],
     heroCta: 'تسوّق الإصدار',
     orderWa: 'اطلب عبر واتساب',
-    ticker: ['إصدار جديد', 'اطلب عبر واتساب', 'قطع محدودة', 'توصيل داخل'],
+    ticker: ['إصدار جديد', 'اطلب عبر واتساب', 'علامة غانية بفخر', 'قطع محدودة'],
     featured: 'الإصدار',
     viewAll: 'عرض الكل',
     categoriesTitle: 'تسوّق حسب الفئة',
@@ -126,8 +131,10 @@ export const t = {
     faq: [
       ['كيف أطلب؟', 'افتح أي منتج، اختر المقاس واللون، ثم اضغط «اطلب عبر واتساب». نؤكد كل التفاصيل في المحادثة.'],
       ['كيف تكون المقاسات؟', 'التيشيرتات والهوديز بقصة واسعة. إذا كنت تفضل قصة عادية اختر مقاساً أصغر.'],
+      ['هل يمكنني الدفع عبر موبايل موني؟', 'يتم تأكيد طرق الدفع في محادثة واتساب عند الطلب. راجع قسم الدفع أدناه.'],
     ],
     footerRights: 'جميع الحقوق محفوظة.',
+    madeIn: 'علامة غانية بفخر',
   },
 };
 

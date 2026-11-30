@@ -14,7 +14,7 @@ collections:
     summary: "{{name}} — {{price}}"
     fields:
       - { label: "Name (English)", name: "name", widget: "string" }
-      - { label: "Name (Arabic)", name: "name_ar", widget: "string" }
+      - { label: "Name (Arabic, optional)", name: "name_ar", widget: "string", required: false }
       - { label: "Category", name: "category", widget: "select", options: ["tees", "hoodies", "bottoms", "outerwear", "accessories"] }
       - { label: "Price", name: "price", widget: "number", value_type: "int" }
       - { label: "Old price (shows as a sale)", name: "compareAtPrice", widget: "number", value_type: "int", required: false }
@@ -26,7 +26,7 @@ collections:
         required: false
         fields:
           - { label: "Colour (English)", name: "name", widget: "string" }
-          - { label: "Colour (Arabic)", name: "name_ar", widget: "string" }
+          - { label: "Colour (Arabic, optional)", name: "name_ar", widget: "string", required: false }
           - { label: "Swatch", name: "hex", widget: "color" }
       - { label: "Sizes", name: "sizes", widget: "list", hint: "e.g. S, M, L, XL", default: ["S", "M", "L", "XL"] }
       - { label: "Badge", name: "badge", widget: "select", options: ["new", "limited"], required: false }
@@ -34,7 +34,7 @@ collections:
       - { label: "Show on home page", name: "featured", widget: "boolean", default: false }
       - { label: "Sort order", name: "order", widget: "number", value_type: "int", default: 10 }
       - { label: "Description (English)", name: "description", widget: "text" }
-      - { label: "Description (Arabic)", name: "description_ar", widget: "text" }
+      - { label: "Description (Arabic, optional)", name: "description_ar", widget: "text", required: false }
   - name: "settings"
     label: "Store settings"
     files:
@@ -52,11 +52,13 @@ collections:
           - { label: "City (Arabic)", name: "city_ar", widget: "string" }
           - { label: "Currency code (English pages)", name: "currency", widget: "string" }
           - { label: "Currency (Arabic pages)", name: "currency_ar", widget: "string" }
-          - { label: "WhatsApp number (with country code, digits only)", name: "whatsappNumber", widget: "string", required: false }
+          - { label: "WhatsApp number (country code + number, digits only, e.g. 233XXXXXXXXX)", name: "whatsappNumber", widget: "string", required: false }
           - { label: "Email", name: "email", widget: "string", required: false }
           - { label: "Instagram URL", name: "instagramUrl", widget: "string", required: false }
           - { label: "TikTok URL", name: "tiktokUrl", widget: "string", required: false }
           - { label: "Snapchat URL", name: "snapchatUrl", widget: "string", required: false }
+          - { label: "X (Twitter) URL", name: "twitterUrl", widget: "string", required: false }
+          - { label: "Turn on Arabic pages", name: "arabicEnabled", widget: "boolean", default: false }
           - { label: "Delivery info (English)", name: "deliveryInfo", widget: "text" }
           - { label: "Delivery info (Arabic)", name: "deliveryInfo_ar", widget: "text" }
           - { label: "Payment info (English)", name: "paymentInfo", widget: "text" }

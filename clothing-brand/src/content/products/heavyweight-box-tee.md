@@ -2,12 +2,12 @@
 name: "Heavyweight Box Tee"
 name_ar: "تيشيرت بوكس ثقيل"
 category: "tees"
-price: 149
+price: 250
 image: "/images/products/heavyweight-box-tee.svg"
 colors:
   - { name: "Black", name_ar: "أسود", hex: "#1d1d1d" }
   - { name: "Bone", name_ar: "عظمي", hex: "#e4dccb" }
-  - { name: "Acid", name_ar: "ليموني", hex: "#d4ff3a" }
+  - { name: "Gold", name_ar: "ذهبي", hex: "#fcc419" }
 sizes: ["S", "M", "L", "XL", "XXL"]
 badge: "new"
 featured: true
