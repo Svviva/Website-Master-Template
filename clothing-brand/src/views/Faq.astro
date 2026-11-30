@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import { pick, SIZE_TABLE, t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const faq = [
+  ...s.faq,
+  [s.delivery, pick(site, 'deliveryInfo', lang)],
+  [s.payment, pick(site, 'paymentInfo', lang)],
+  [s.returns, pick(site, 'returnsInfo', lang)],
+];
+---
+<Base lang={lang} title={s.faqTitle}>
+  <section class="page-head">
+    <div class="wrap"><h1 class="display">{s.faqTitle}</h1></div>
+  </section>
+  <section class="sec sec-tight" id="sizes">
+    <div class="wrap">
+      <h2 class="display-sm">{s.sizeGuide}</h2>
+      <div class="table-wrap">
+        <table class="size-table">
+          <caption>{s.sizeTableCaption}</caption>
+          <thead><tr>{s.sizeHead.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{SIZE_TABLE.map(([z, c, l]) => <tr><th scope="row">{z}</th><td>{c}</td><td>{l}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section class="sec sec-tight">
+    <div class="wrap faq">
+      {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </section>
+</Base>

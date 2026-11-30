@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import site from '../data/site.json';
+import { CATEGORIES } from '../content.config';
+import { brand, href, pick, t, waLink, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const all = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter(p => p.data.featured).slice(0, 4);
+const catImage = (c: string) => all.find(p => p.data.category === c)?.data.image;
+const wa = waLink(s.waEnquiry(brand(lang)));
+const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl]].filter(([, u]) => u);
+---
+<Base lang={lang}>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="kicker"><span class="dot"></span>{pick(site, 'dropName', lang)} — {s.heroKicker}</p>
+        <h1 class="display">{s.heroTitle[0]}<br /><span class="outline">{s.heroTitle[1]}</span></h1>
+        <p class="lead">{pick(site, 'tagline', lang)}</p>
+        <div class="row">
+          <a class="btn" href={href(lang, '/shop/')}>{s.heroCta}</a>
+          {wa && <a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">{s.orderWa}</a>}
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-stamp">{pick(site, 'dropName', lang)}</div>
+        <img src={featured[1]?.data.image ?? all[0]?.data.image} alt="" width="400" height="400" />
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="display-sm">{s.featured}</h2>
+        <a class="link" href={href(lang, '/shop/')}>{s.viewAll} {lang === 'ar' ? '←' : '→'}</a>
+      </div>
+      <div class="grid">{featured.map(p => <ProductCard p={p} lang={lang} />)}</div>
+    </div>
+  </section>
+
+  <section class="sec sec-alt">
+    <div class="wrap">
+      <h2 class="display-sm">{s.categoriesTitle}</h2>
+      <div class="cats">
+        {CATEGORIES.filter(c => catImage(c)).map(c => (
+          <a class="cat reveal" href={href(lang, `/shop/?cat=${c}`)}>
+            <img src={catImage(c)} alt="" width="400" height="400" loading="lazy" />
+            <span>{s.categories[c]}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2 class="display-sm">{s.howTitle}</h2>
+      <ol class="steps">
+        {s.how.map(([h, p], i) => <li class="reveal"><span class="step-n">0{i + 1}</span><h3>{h}</h3><p class="muted">{p}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <div class="wrap band-in">
+      <div>
+        <h2 class="display-sm">{s.followTitle}</h2>
+        <p class="lead">{s.followText}</p>
+      </div>
+      <div class="row">
+        {socials.map(([l, u]) => <a class="btn btn-dark" href={u} target="_blank" rel="noopener">{l}</a>)}
+        {wa && <a class="btn btn-dark" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+        {!socials.length && !wa && <a class="btn btn-dark" href={href(lang, '/contact/')}>{s.nav.contact}</a>}
+      </div>
+    </div>
+  </section>
+</Base>

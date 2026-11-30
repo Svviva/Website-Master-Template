@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { CATEGORIES } from '../content.config';
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const all = (await getCollection('products')).sort((a, b) => Number(a.data.soldOut) - Number(b.data.soldOut) || a.data.order - b.data.order);
+const cats = CATEGORIES.filter(c => all.some(p => p.data.category === c));
+---
+<Base lang={lang} title={s.shopTitle}>
+  <section class="page-head">
+    <div class="wrap">
+      <h1 class="display">{s.shopTitle}</h1>
+      <p class="lead">{s.shopIntro}</p>
+    </div>
+  </section>
+  <section class="sec sec-tight">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label={s.categoriesTitle}>
+        <button class="chip" aria-pressed="true" data-filter="all">{s.categories.all} <small>{all.length}</small></button>
+        {cats.map(c => <button class="chip" aria-pressed="false" data-filter={c}>{s.categories[c]} <small>{all.filter(p => p.data.category === c).length}</small></button>)}
+      </div>
+      {all.length ? <div class="grid" id="grid">{all.map(p => <ProductCard p={p} lang={lang} />)}</div> : <p class="muted">{s.empty}</p>}
+    </div>
+  </section>
+</Base>
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const cards = [...document.querySelectorAll<HTMLElement>('#grid .card')];
+  const apply = (f: string) => {
+    chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
+    cards.forEach(c => { c.hidden = f !== 'all' && c.dataset.cat !== f; c.classList.add('in'); });
+  };
+  chips.forEach(c => c.addEventListener('click', () => {
+    const f = c.dataset.filter || 'all'; apply(f);
+    const u = new URL(location.href); f === 'all' ? u.searchParams.delete('cat') : u.searchParams.set('cat', f); history.replaceState(null, '', u);
+  }));
+  const start = new URLSearchParams(location.search).get('cat');
+  if (start && chips.some(c => c.dataset.filter === start)) apply(start);
+</script>

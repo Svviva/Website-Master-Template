@@ -1,0 +1,120 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import site from '../data/site.json';
+import { brand, href, pick, price, t, waDigits, type Lang } from '../i18n';
+interface Props { product: CollectionEntry<'products'>; lang: Lang }
+const { product, lang } = Astro.props;
+const s = t[lang];
+const d = product.data;
+const name = pick(d, 'name', lang);
+const images = [d.image, ...(d.gallery ?? [])];
+const related = (await getCollection('products'))
+  .filter(p => p.id !== product.id && !p.data.soldOut)
+  .sort((a, b) => Number(b.data.category === d.category) - Number(a.data.category === d.category) || a.data.order - b.data.order)
+  .slice(0, 4);
+const oneSize = d.sizes.length === 1;
+const orderData = {
+  wa: waDigits(),
+  intro: s.waOrder(brand(lang)),
+  name,
+  price: price(d.price, lang),
+  l: { size: s.size, colour: s.colour, qty: s.qty },
+  selectSize: s.selectSize,
+};
+---
+<Base lang={lang} title={name} description={pick(d, 'description', lang)} image={d.image}>
+  <section class="sec sec-tight">
+    <div class="wrap">
+      <a class="link back" href={href(lang, '/shop/')}>{s.back}</a>
+      <div class="pdp">
+        <div class="pdp-media">
+          {images.map((src, i) => <div class="pdp-img"><img src={src} alt={i === 0 ? name : ''} width="800" height="800" /></div>)}
+          {d.soldOut ? <span class="tag tag-out">{s.badges.soldOut}</span> : d.badge && <span class={`tag tag-${d.badge}`}>{s.badges[d.badge]}</span>}
+        </div>
+        <form class="pdp-info" id="order" data-order={JSON.stringify(orderData)}>
+          <p class="kicker">{s.categories[d.category]}</p>
+          <h1 class="display-sm">{name}</h1>
+          <p class="pdp-price">{d.compareAtPrice && <s>{price(d.compareAtPrice, lang)}</s>} {price(d.price, lang)}</p>
+          <p class="lead">{pick(d, 'description', lang)}</p>
+
+          {d.colors.length > 0 && (
+            <fieldset>
+              <legend>{s.colour}: <b id="colour-name">{pick(d.colors[0], 'name', lang)}</b></legend>
+              <div class="swatches">
+                {d.colors.map((c, i) => (
+                  <label class="swatch" title={pick(c, 'name', lang)}>
+                    <input type="radio" name="colour" value={pick(c, 'name', lang)} checked={i === 0} />
+                    <span style={`background:${c.hex}`}></span>
+                    <span class="sr">{pick(c, 'name', lang)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <fieldset>
+            <legend>{s.size} <a class="link small" href={href(lang, '/faq/#sizes')}>{s.sizeGuide}</a></legend>
+            <div class="sizes">
+              {d.sizes.map(z => <label class="size"><input type="radio" name="size" value={z} checked={oneSize} disabled={d.soldOut} /><span>{z}</span></label>)}
+            </div>
+          </fieldset>
+
+          <div class="qty-row">
+            <label for="qty">{s.qty}</label>
+            <div class="qty"><button type="button" data-step="-1" aria-label="-">−</button><input id="qty" name="qty" type="number" min="1" max="10" value="1" inputmode="numeric" /><button type="button" data-step="1" aria-label="+">+</button></div>
+          </div>
+
+          {d.soldOut
+            ? <button class="btn btn-block" type="button" disabled>{s.soldOutBtn}</button>
+            : waDigits()
+              ? <button class="btn btn-block btn-wa" type="submit">{s.orderWa}</button>
+              : <button class="btn btn-block" type="button" disabled>{s.waMissing}</button>}
+          <p class="form-msg" id="form-msg" role="alert"></p>
+          <p class="small muted">{s.orderNote}</p>
+
+          <div class="info">
+            <details open><summary>{s.delivery}</summary><p>{pick(site, 'deliveryInfo', lang)}</p></details>
+            <details><summary>{s.payment}</summary><p>{pick(site, 'paymentInfo', lang)}</p></details>
+            <details><summary>{s.returns}</summary><p>{pick(site, 'returnsInfo', lang)}</p></details>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+  {related.length > 0 && (
+    <section class="sec sec-alt">
+      <div class="wrap">
+        <h2 class="display-sm">{s.youMayLike}</h2>
+        <div class="grid">{related.map(p => <ProductCard p={p} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+<script>
+  const f = document.getElementById('order') as HTMLFormElement | null;
+  if (f) {
+    const o = JSON.parse(f.dataset.order || '{}');
+    const msg = document.getElementById('form-msg')!;
+    const qty = f.querySelector<HTMLInputElement>('#qty')!;
+    f.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(b => b.addEventListener('click', () => {
+      qty.value = String(Math.min(10, Math.max(1, (+qty.value || 1) + Number(b.dataset.step))));
+    }));
+    f.addEventListener('change', e => {
+      const el = e.target as HTMLInputElement;
+      if (el.name === 'colour') document.getElementById('colour-name')!.textContent = el.value;
+      if (el.name === 'size') msg.textContent = '';
+    });
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(f);
+      const size = data.get('size');
+      if (!size) { msg.textContent = o.selectSize; f.querySelector<HTMLElement>('.sizes')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      const lines = [o.intro, '', `• ${o.name}`, `• ${o.l.size}: ${size}`];
+      if (data.get('colour')) lines.push(`• ${o.l.colour}: ${data.get('colour')}`);
+      lines.push(`• ${o.l.qty}: ${qty.value}`, `• ${o.price}`, '', location.href);
+      window.open(`https://wa.me/${o.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    });
+  }
+</script>

@@ -1,0 +1,32 @@
+---
+import site from '../data/site.json';
+import { brand, href, pick, t, waLink, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const socials = [
+  { url: site.instagramUrl, label: 'Instagram' },
+  { url: site.tiktokUrl, label: 'TikTok' },
+  { url: site.snapchatUrl, label: 'Snapchat' },
+  { url: waLink(s.waEnquiry(brand(lang))), label: 'WhatsApp' },
+].filter(x => x.url);
+---
+<footer class="ftr">
+  <div class="wrap">
+    <p class="ftr-big" aria-hidden="true">{brand(lang)}</p>
+    <div class="ftr-grid">
+      <p class="muted">{pick(site, 'tagline', lang)}</p>
+      <ul>
+        <li><a href={href(lang, '/shop/')}>{s.nav.shop}</a></li>
+        <li><a href={href(lang, '/about/')}>{s.nav.about}</a></li>
+        <li><a href={href(lang, '/faq/')}>{s.nav.faq}</a></li>
+        <li><a href={href(lang, '/contact/')}>{s.nav.contact}</a></li>
+      </ul>
+      <ul>
+        {socials.map(x => <li><a href={x.url} target="_blank" rel="noopener">{x.label}</a></li>)}
+        {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+      </ul>
+    </div>
+    <p class="ftr-legal muted">© {new Date().getFullYear()} {brand(lang)}. {s.footerRights}</p>
+  </div>
+</footer>

@@ -1,0 +1,4 @@
+# In Netlify, set "Base directory" to clothing-brand (or move this folder into its own repository).
+[build]
+  command = "npm run build"
+  publish = "dist"
