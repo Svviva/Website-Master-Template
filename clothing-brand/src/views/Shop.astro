@@ -23,21 +23,58 @@ const cats = CATEGORIES.filter(c => all.some(p => p.data.category === c));
         <button class="chip" aria-pressed="true" data-filter="all">{s.categories.all} <small>{all.length}</small></button>
         {cats.map(c => <button class="chip" aria-pressed="false" data-filter={c}>{s.categories[c]} <small>{all.filter(p => p.data.category === c).length}</small></button>)}
       </div>
-      {all.length ? <div class="grid" id="grid">{all.map(p => <ProductCard p={p} lang={lang} />)}</div> : <p class="muted">{s.empty}</p>}
+      <div class="shop-tools">
+        <label class="search"><span class="sr">{s.search}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input type="search" id="q" placeholder={s.searchPh} autocomplete="off" />
+        </label>
+        <label class="sort"><span>{s.sort}</span>
+          <select id="sort">
+            <option value="featured">{s.sortOpts.featured}</option>
+            <option value="priceAsc">{s.sortOpts.priceAsc}</option>
+            <option value="priceDesc">{s.sortOpts.priceDesc}</option>
+            <option value="name">{s.sortOpts.name}</option>
+          </select>
+        </label>
+      </div>
+      <h2 class="sr">{s.shopTitle}</h2>
+      <p class="muted no-match" id="no-match" hidden>{s.noMatch}</p>
+      {all.length ? <div class="grid" id="grid">{all.map((p, i) => <ProductCard p={p} lang={lang} eager={i < 4} />)}</div> : <p class="muted">{s.empty}</p>}
     </div>
   </section>
 </Base>
 <script>
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const grid = document.getElementById('grid');
   const cards = [...document.querySelectorAll<HTMLElement>('#grid .card')];
-  const apply = (f: string) => {
-    chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
-    cards.forEach(c => { c.hidden = f !== 'all' && c.dataset.cat !== f; c.classList.add('in'); });
+  const q = document.getElementById('q') as HTMLInputElement | null;
+  const sort = document.getElementById('sort') as HTMLSelectElement | null;
+  const none = document.getElementById('no-match')!;
+  const initial = [...cards];
+  let cat = 'all';
+  const apply = () => {
+    const term = (q?.value || '').trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(c => {
+      const ok = (cat === 'all' || c.dataset.cat === cat) && (!term || (c.dataset.search || '').includes(term));
+      c.hidden = !ok; c.classList.add('in'); if (ok) shown++;
+    });
+    none.hidden = shown > 0;
+    chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.filter === cat)));
+  };
+  const reorder = () => {
+    const by = sort?.value || 'featured';
+    const list = by === 'featured' ? initial : [...cards].sort((a, b) =>
+      by === 'name' ? (a.dataset.name || '').localeCompare(b.dataset.name || '')
+      : (+(a.dataset.price || 0) - +(b.dataset.price || 0)) * (by === 'priceDesc' ? -1 : 1));
+    list.forEach(c => grid?.appendChild(c));
   };
   chips.forEach(c => c.addEventListener('click', () => {
-    const f = c.dataset.filter || 'all'; apply(f);
-    const u = new URL(location.href); f === 'all' ? u.searchParams.delete('cat') : u.searchParams.set('cat', f); history.replaceState(null, '', u);
+    cat = c.dataset.filter || 'all'; apply();
+    const u = new URL(location.href); cat === 'all' ? u.searchParams.delete('cat') : u.searchParams.set('cat', cat); history.replaceState(null, '', u);
   }));
+  q?.addEventListener('input', apply);
+  sort?.addEventListener('change', reorder);
   const start = new URLSearchParams(location.search).get('cat');
-  if (start && chips.some(c => c.dataset.filter === start)) apply(start);
+  if (start && chips.some(c => c.dataset.filter === start)) { cat = start; apply(); }
 </script>

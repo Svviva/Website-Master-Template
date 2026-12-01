@@ -12,6 +12,9 @@ const all = (await getCollection('products')).sort((a, b) => a.data.order - b.da
 const featured = all.filter(p => p.data.featured).slice(0, 4);
 const catImage = (c: string) => all.find(p => p.data.category === c)?.data.image;
 const wa = waLink(s.waEnquiry(brand(lang)));
+const nextDate = site.nextDropDate ? new Date(site.nextDropDate) : null;
+const showCountdown = !!nextDate && !isNaN(+nextDate) && +nextDate > Date.now();
+const notify = waLink(s.waNotify(brand(lang), pick(site, 'nextDropName', lang)));
 const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl], ['X', site.twitterUrl]].filter(([, u]) => u);
 ---
 <Base lang={lang}>
@@ -33,6 +36,23 @@ const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], [
     </div>
     <div class="kente" aria-hidden="true"></div>
   </section>
+
+  {showCountdown && (
+    <section class="drop-cd" id="countdown" data-date={nextDate!.toISOString()} aria-labelledby="cd-title">
+      <div class="wrap drop-cd-in">
+        <div>
+          <p class="kicker"><span class="dot"></span>{s.nextDrop}</p>
+          <h2 id="cd-title" class="display-sm">{pick(site, 'nextDropName', lang)}</h2>
+        </div>
+        <div class="cd" role="timer" aria-live="off">
+          {s.units.map((u, i) => <div class="cd-cell"><b data-u={i}>--</b><span>{u}</span></div>)}
+        </div>
+        {notify
+          ? <a class="btn" href={notify} target="_blank" rel="noopener">{s.notifyMe}</a>
+          : socials[0] ? <a class="btn" href={socials[0][1]} target="_blank" rel="noopener">{s.followForDrop}</a> : null}
+      </div>
+    </section>
+  )}
 
   <section class="sec">
     <div class="wrap">
@@ -81,3 +101,18 @@ const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], [
     </div>
   </section>
 </Base>
+<script>
+  const cd = document.getElementById('countdown');
+  if (cd) {
+    const end = Date.parse(cd.dataset.date || '');
+    const cells = [...cd.querySelectorAll<HTMLElement>('[data-u]')];
+    const tick = () => {
+      const ms = end - Date.now();
+      if (!(ms > 0)) { cd.hidden = true; return; }
+      const v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
+      cells.forEach((c, i) => (c.textContent = String(v[i]).padStart(2, '0')));
+      setTimeout(tick, 1000 - (Date.now() % 1000));
+    };
+    tick();
+  }
+</script>

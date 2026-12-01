@@ -7,6 +7,7 @@ import Product from '../../views/Product.astro';
 import About from '../../views/About.astro';
 import Contact from '../../views/Contact.astro';
 import Faq from '../../views/Faq.astro';
+import Lookbook from '../../views/Lookbook.astro';
 import { arabicEnabled } from '../../i18n';
 
 export async function getStaticPaths() {
@@ -14,6 +15,7 @@ export async function getStaticPaths() {
   const pages = [
     { params: { path: undefined }, props: { view: 'home' } },
     { params: { path: 'shop' }, props: { view: 'shop' } },
+    { params: { path: 'lookbook' }, props: { view: 'lookbook' } },
     { params: { path: 'about' }, props: { view: 'about' } },
     { params: { path: 'faq' }, props: { view: 'faq' } },
     { params: { path: 'contact' }, props: { view: 'contact' } },
@@ -28,6 +30,7 @@ const { view, product } = Astro.props as { view: string; product?: any };
 ---
 {view === 'home' && <Home lang="ar" />}
 {view === 'shop' && <Shop lang="ar" />}
+{view === 'lookbook' && <Lookbook lang="ar" />}
 {view === 'about' && <About lang="ar" />}
 {view === 'faq' && <Faq lang="ar" />}
 {view === 'contact' && <Contact lang="ar" />}

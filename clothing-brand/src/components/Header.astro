@@ -9,6 +9,7 @@ const bare = path.replace(/^\/ar(?=\/|$)/, '') || '/';
 const other = lang === 'ar' ? bare : `/ar${bare}`;
 const nav = [
   { path: '/shop/', label: s.nav.shop },
+  { path: '/lookbook/', label: s.nav.lookbook },
   { path: '/about/', label: s.nav.about },
   { path: '/faq/', label: s.nav.faq },
   { path: '/contact/', label: s.nav.contact },
@@ -27,6 +28,10 @@ const ticker = [s.ticker[0] + ' — ' + pick(site, 'dropName', lang), s.ticker[1
     <div class="hdr-actions">
       {arabicEnabled && <a class="lang" href={other} hreflang={lang === 'ar' ? 'en' : 'ar'} aria-label={s.langSwitchLabel}>{s.langSwitch}</a>}
       <a class="btn btn-sm" href={href(lang, '/shop/')}>{s.nav.shop}</a>
+      <a class="bag-btn" href={href(lang, '/shop/')} data-bag-open aria-label={s.bag.open}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+        <span class="bag-count" hidden>0</span>
+      </a>
       <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label={s.menu}><span></span><span></span></button>
     </div>
   </div>

@@ -18,12 +18,15 @@ export const price = (n: number, lang: Lang) =>
 /** Arabic pages are built only when `arabicEnabled` is true in site.json. */
 export const arabicEnabled = site.arabicEnabled === true;
 
+/** Price format shared with client-side scripts (bag). */
+export const priceFormat = (lang: Lang) => ({ cur: lang === 'ar' ? site.currency_ar : site.currency, after: lang === 'ar' });
+
 export const waDigits = () => (site.whatsappNumber || '').replace(/[^0-9]/g, '');
 export const waLink = (text: string) => (waDigits() ? `https://wa.me/${waDigits()}?text=${encodeURIComponent(text)}` : '');
 
 export const t = {
   en: {
-    nav: { shop: 'Shop', new: 'New in', about: 'About', faq: 'Size & FAQ', contact: 'Contact' },
+    nav: { shop: 'Shop', new: 'New in', lookbook: 'Lookbook', about: 'About', faq: 'Size & FAQ', contact: 'Contact' },
     langSwitch: 'عربي',
     langSwitchLabel: 'التبديل إلى العربية',
     menu: 'Menu',
@@ -76,11 +79,24 @@ export const t = {
       ['How do our fits run?', 'Tees and hoodies are cut oversized. If you prefer a regular fit, go one size down.'],
       ['Can I pay with Mobile Money?', 'Payment options are confirmed in the WhatsApp chat when you order. See Payment below.'],
     ],
+    bag: {
+      title: 'Your bag', open: 'Open bag', add: 'Add to bag', added: 'Added to bag', buyNow: 'Buy now on WhatsApp',
+      empty: 'Your bag is empty.', keepShopping: 'Keep shopping', subtotal: 'Subtotal', remove: 'Remove', close: 'Close',
+      name: 'Your name', area: 'Delivery area', areaHint: 'e.g. East Legon, Accra', send: 'Send order on WhatsApp',
+      clear: 'Clear bag', note: 'Delivery fee and payment are confirmed with you on WhatsApp.', total: 'Total', items: 'items',
+    },
+    nextDrop: 'Next drop', units: ['Days', 'Hrs', 'Min', 'Sec'], notifyMe: 'Notify me on WhatsApp', followForDrop: 'Follow for the drop',
+    waNotify: (b: string, d: string) => `Hi ${b}! Please let me know when ${d} drops.`,
+    restock: 'Restocking soon', notifyRestock: 'Notify me when it’s back',
+    waRestock: (b: string, n: string) => `Hi ${b}! Please let me know when the ${n} is back in stock.`,
+    lookbookTitle: 'Lookbook', lookbookIntro: 'The drops, the fits, the culture.', shopLook: 'Shop the look',
+    search: 'Search', searchPh: 'Search hoodies, tees, cargos…', sort: 'Sort', noMatch: 'No pieces match your search.',
+    sortOpts: { featured: 'Featured', priceAsc: 'Price: low to high', priceDesc: 'Price: high to low', name: 'Name A–Z' },
     footerRights: 'All rights reserved.',
     madeIn: 'Proudly Ghanaian',
   },
   ar: {
-    nav: { shop: 'المتجر', new: 'الجديد', about: 'من نحن', faq: 'المقاسات والأسئلة', contact: 'تواصل' },
+    nav: { shop: 'المتجر', new: 'الجديد', lookbook: 'لوك بوك', about: 'من نحن', faq: 'المقاسات والأسئلة', contact: 'تواصل' },
     langSwitch: 'EN',
     langSwitchLabel: 'Switch to English',
     menu: 'القائمة',
@@ -133,6 +149,19 @@ export const t = {
       ['كيف تكون المقاسات؟', 'التيشيرتات والهوديز بقصة واسعة. إذا كنت تفضل قصة عادية اختر مقاساً أصغر.'],
       ['هل يمكنني الدفع عبر موبايل موني؟', 'يتم تأكيد طرق الدفع في محادثة واتساب عند الطلب. راجع قسم الدفع أدناه.'],
     ],
+    bag: {
+      title: 'حقيبتك', open: 'افتح الحقيبة', add: 'أضف إلى الحقيبة', added: 'تمت الإضافة إلى الحقيبة', buyNow: 'اشترِ الآن عبر واتساب',
+      empty: 'حقيبتك فارغة.', keepShopping: 'متابعة التسوق', subtotal: 'المجموع', remove: 'إزالة', close: 'إغلاق',
+      name: 'اسمك', area: 'منطقة التوصيل', areaHint: 'الحي والمدينة', send: 'أرسل الطلب عبر واتساب',
+      clear: 'إفراغ الحقيبة', note: 'يتم تأكيد رسوم التوصيل والدفع معك عبر واتساب.', total: 'الإجمالي', items: 'قطع',
+    },
+    nextDrop: 'الإصدار القادم', units: ['يوم', 'ساعة', 'دقيقة', 'ثانية'], notifyMe: 'نبّهني عبر واتساب', followForDrop: 'تابعنا للإصدار',
+    waNotify: (b: string, d: string) => `مرحباً ${b}! أرجو تنبيهي عند صدور ${d}.`,
+    restock: 'يعود قريباً', notifyRestock: 'نبّهني عند توفره',
+    waRestock: (b: string, n: string) => `مرحباً ${b}! أرجو تنبيهي عندما يتوفر ${n} من جديد.`,
+    lookbookTitle: 'لوك بوك', lookbookIntro: 'الإصدارات، الإطلالات، الثقافة.', shopLook: 'تسوّق الإطلالة',
+    search: 'بحث', searchPh: 'ابحث عن هودي، تيشيرت…', sort: 'ترتيب', noMatch: 'لا توجد قطع مطابقة لبحثك.',
+    sortOpts: { featured: 'المميز', priceAsc: 'السعر: من الأقل', priceDesc: 'السعر: من الأعلى', name: 'الاسم' },
     footerRights: 'جميع الحقوق محفوظة.',
     madeIn: 'علامة غانية بفخر',
   },

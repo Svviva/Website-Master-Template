@@ -3,7 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import site from '../data/site.json';
-import { brand, href, pick, price, t, waDigits, type Lang } from '../i18n';
+import { brand, href, pick, price, t, waDigits, waLink, type Lang } from '../i18n';
 interface Props { product: CollectionEntry<'products'>; lang: Lang }
 const { product, lang } = Astro.props;
 const s = t[lang];
@@ -15,16 +15,39 @@ const related = (await getCollection('products'))
   .sort((a, b) => Number(b.data.category === d.category) - Number(a.data.category === d.category) || a.data.order - b.data.order)
   .slice(0, 4);
 const oneSize = d.sizes.length === 1;
+const url = href(lang, `/shop/${product.id}/`);
 const orderData = {
   wa: waDigits(),
   intro: s.waOrder(brand(lang)),
+  id: product.id,
   name,
+  unit: d.price,
+  image: d.image,
+  url,
   price: price(d.price, lang),
   l: { size: s.size, colour: s.colour, qty: s.qty },
   selectSize: s.selectSize,
 };
+const restockLink = waLink(s.waRestock(brand(lang), name));
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).toString() : p);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name,
+  description: pick(d, 'description', lang),
+  image: images.map(abs),
+  category: s.categories[d.category],
+  brand: { '@type': 'Brand', name: brand(lang) },
+  offers: {
+    '@type': 'Offer',
+    price: d.price,
+    priceCurrency: site.currencyCode,
+    availability: d.soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+    url: abs(url),
+  },
+};
 ---
-<Base lang={lang} title={name} description={pick(d, 'description', lang)} image={d.image}>
+<Base lang={lang} title={name} description={pick(d, 'description', lang)} image={d.image} jsonLd={jsonLd}>
   <section class="sec sec-tight">
     <div class="wrap">
       <a class="link back" href={href(lang, '/shop/')}>{s.back}</a>
@@ -66,11 +89,17 @@ const orderData = {
             <div class="qty"><button type="button" data-step="-1" aria-label="-">−</button><input id="qty" name="qty" type="number" min="1" max="10" value="1" inputmode="numeric" /><button type="button" data-step="1" aria-label="+">+</button></div>
           </div>
 
-          {d.soldOut
-            ? <button class="btn btn-block" type="button" disabled>{s.soldOutBtn}</button>
-            : waDigits()
-              ? <button class="btn btn-block btn-wa" type="submit">{s.orderWa}</button>
-              : <button class="btn btn-block" type="button" disabled>{s.waMissing}</button>}
+          {d.soldOut ? (
+            <div class="stack">
+              <button class="btn btn-block" type="button" disabled>{s.soldOutBtn} — {s.restock}</button>
+              {restockLink && <a class="btn btn-block btn-ghost" href={restockLink} target="_blank" rel="noopener">{s.notifyRestock}</a>}
+            </div>
+          ) : (
+            <div class="stack">
+              <button class="btn btn-block" type="submit" value="add">{s.bag.add}</button>
+              {waDigits() && <button class="btn btn-block btn-wa" type="submit" value="buy">{s.bag.buyNow}</button>}
+            </div>
+          )}
           <p class="form-msg" id="form-msg" role="alert"></p>
           <p class="small muted">{s.orderNote}</p>
 
@@ -109,12 +138,20 @@ const orderData = {
     f.addEventListener('submit', e => {
       e.preventDefault();
       const data = new FormData(f);
-      const size = data.get('size');
+      const size = String(data.get('size') || '');
       if (!size) { msg.textContent = o.selectSize; f.querySelector<HTMLElement>('.sizes')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-      const lines = [o.intro, '', `• ${o.name}`, `• ${o.l.size}: ${size}`];
-      if (data.get('colour')) lines.push(`• ${o.l.colour}: ${data.get('colour')}`);
-      lines.push(`• ${o.l.qty}: ${qty.value}`, `• ${o.price}`, '', location.href);
-      window.open(`https://wa.me/${o.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+      const colour = String(data.get('colour') || '');
+      const n = Math.min(10, Math.max(1, +qty.value || 1));
+      if ((e.submitter as HTMLButtonElement | null)?.value === 'buy') {
+        const lines = [o.intro, '', `• ${o.name}`, `• ${o.l.size}: ${size}`];
+        if (colour) lines.push(`• ${o.l.colour}: ${colour}`);
+        lines.push(`• ${o.l.qty}: ${n}`, `• ${o.price}`, '', location.href);
+        window.open(`https://wa.me/${o.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+        return;
+      }
+      window.dispatchEvent(new CustomEvent('bag:add', { detail: {
+        key: `${o.id}|${size}|${colour}`, id: o.id, name: o.name, price: o.unit, size, colour, qty: n, image: o.image, url: o.url,
+      } }));
     });
   }
 </script>

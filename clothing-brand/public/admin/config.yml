@@ -35,6 +35,27 @@ collections:
       - { label: "Sort order", name: "order", widget: "number", value_type: "int", default: 10 }
       - { label: "Description (English)", name: "description", widget: "text" }
       - { label: "Description (Arabic, optional)", name: "description_ar", widget: "text", required: false }
+  - name: "lookbook"
+    label: "Lookbook"
+    folder: "clothing-brand/src/content/lookbook"
+    create: true
+    slug: "{{slug}}"
+    identifier_field: title
+    fields:
+      - { label: "Drop name (English)", name: "title", widget: "string" }
+      - { label: "Drop name (Arabic, optional)", name: "title_ar", widget: "string", required: false }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Intro (English)", name: "description", widget: "text", required: false }
+      - { label: "Intro (Arabic, optional)", name: "description_ar", widget: "text", required: false }
+      - label: "Looks"
+        name: "looks"
+        widget: "list"
+        fields:
+          - { label: "Photo", name: "image", widget: "image" }
+          - { label: "Caption (English)", name: "caption", widget: "string", required: false }
+          - { label: "Caption (Arabic, optional)", name: "caption_ar", widget: "string", required: false }
+          - { label: "Background colour", name: "tone", widget: "select", options: ["bone", "gold", "red", "green", "dark"], default: "bone" }
+          - { label: "Products in this look (file names, e.g. core-logo-hoodie)", name: "products", widget: "list", required: false }
   - name: "settings"
     label: "Store settings"
     files:
@@ -48,10 +69,14 @@ collections:
           - { label: "Tagline (Arabic)", name: "tagline_ar", widget: "string" }
           - { label: "Current drop name (English)", name: "dropName", widget: "string" }
           - { label: "Current drop name (Arabic)", name: "dropName_ar", widget: "string" }
+          - { label: "Next drop name (English)", name: "nextDropName", widget: "string", required: false }
+          - { label: "Next drop name (Arabic)", name: "nextDropName_ar", widget: "string", required: false }
+          - { label: "Next drop date & time (countdown hides when empty or past)", name: "nextDropDate", widget: "datetime", required: false }
           - { label: "City (English)", name: "city", widget: "string" }
           - { label: "City (Arabic)", name: "city_ar", widget: "string" }
           - { label: "Currency code (English pages)", name: "currency", widget: "string" }
           - { label: "Currency (Arabic pages)", name: "currency_ar", widget: "string" }
+          - { label: "Currency code for Google (e.g. GHS)", name: "currencyCode", widget: "string" }
           - { label: "WhatsApp number (country code + number, digits only, e.g. 233XXXXXXXXX)", name: "whatsappNumber", widget: "string", required: false }
           - { label: "Email", name: "email", widget: "string", required: false }
           - { label: "Instagram URL", name: "instagramUrl", widget: "string", required: false }

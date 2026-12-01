@@ -1,0 +1,117 @@
+---
+// Slide-in bag. Items live in the visitor's browser (localStorage) and are sent as one WhatsApp message.
+import { brand, href, priceFormat, t, waDigits, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const cfg = {
+  wa: waDigits(),
+  intro: s.waOrder(brand(lang)),
+  fmt: priceFormat(lang),
+  l: { size: s.size, colour: s.colour, total: s.bag.total, name: s.bag.name, area: s.bag.area, remove: s.bag.remove, items: s.bag.items, open: s.bag.open },
+};
+---
+<dialog class="bag" id="bag" aria-labelledby="bag-title" data-cfg={JSON.stringify(cfg)}>
+  <div class="bag-in">
+    <div class="bag-head">
+      <h2 id="bag-title" class="display-sm">{s.bag.title} <span class="bag-n" id="bag-n"></span></h2>
+      <button class="icon-btn" type="button" id="bag-close" aria-label={s.bag.close}>✕</button>
+    </div>
+    <p class="bag-added" id="bag-added" role="status" hidden>✓ {s.bag.added}</p>
+    <ul class="bag-list" id="bag-list"></ul>
+    <div class="bag-empty" id="bag-empty">
+      <p class="muted">{s.bag.empty}</p>
+      <a class="btn" href={href(lang, '/shop/')}>{s.bag.keepShopping}</a>
+    </div>
+    <form class="bag-foot" id="bag-form" hidden>
+      <p class="bag-sub"><span>{s.bag.subtotal}</span><b id="bag-total"></b></p>
+      <label class="field"><span>{s.bag.name}</span><input name="name" autocomplete="name" /></label>
+      <label class="field"><span>{s.bag.area}</span><input name="area" placeholder={s.bag.areaHint} autocomplete="address-level2" /></label>
+      {cfg.wa
+        ? <button class="btn btn-block btn-wa" type="submit">{s.bag.send}</button>
+        : <button class="btn btn-block" type="button" disabled>{s.waMissing}</button>}
+      <p class="small muted">{s.bag.note}</p>
+      <button class="link-btn" type="button" id="bag-clear">{s.bag.clear}</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  type Item = { key: string; id: string; name: string; price: number; size: string; colour: string; qty: number; image: string; url: string };
+  const KEY = 'brand-bag-v1';
+  const dlg = document.getElementById('bag') as HTMLDialogElement;
+  const cfg = JSON.parse(dlg.dataset.cfg || '{}');
+  const $ = (id: string) => document.getElementById(id)!;
+  const money = (n: number) => { const v = n.toLocaleString('en-US'); return cfg.fmt.after ? `${v} ${cfg.fmt.cur}` : `${cfg.fmt.cur} ${v}`; };
+  const esc = (x: string) => x.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+  let items: Item[] = [];
+  try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(items)) items = []; } catch { items = []; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} render(); };
+  const count = () => items.reduce((n, i) => n + i.qty, 0);
+  const total = () => items.reduce((n, i) => n + i.qty * i.price, 0);
+
+  function render() {
+    const n = count();
+    document.querySelectorAll<HTMLElement>('.bag-count').forEach(el => { el.textContent = String(n); el.hidden = n === 0; });
+    document.querySelectorAll<HTMLElement>('[data-bag-open]').forEach(el => el.setAttribute('aria-label', `${cfg.l.open} (${n} ${cfg.l.items})`));
+    $('bag-n').textContent = n ? `(${n})` : '';
+    $('bag-empty').hidden = n > 0;
+    ($('bag-form') as HTMLFormElement).hidden = n === 0;
+    $('bag-total').textContent = money(total());
+    $('bag-list').innerHTML = items.map((i, idx) => `
+      <li class="bag-item">
+        <a class="bag-thumb" href="${esc(i.url)}"><img src="${esc(i.image)}" alt="" width="80" height="80"></a>
+        <div class="bag-info">
+          <a class="bag-name" href="${esc(i.url)}">${esc(i.name)}</a>
+          <p class="muted small">${esc([i.size, i.colour].filter(Boolean).join(' · '))}</p>
+          <div class="qty qty-sm">
+            <button type="button" data-i="${idx}" data-d="-1" aria-label="−">−</button>
+            <span aria-live="polite">${i.qty}</span>
+            <button type="button" data-i="${idx}" data-d="1" aria-label="+">+</button>
+          </div>
+        </div>
+        <div class="bag-right">
+          <b>${money(i.price * i.qty)}</b>
+          <button type="button" class="link-btn" data-rm="${idx}">${esc(cfg.l.remove)}</button>
+        </div>
+      </li>`).join('');
+  }
+
+  $('bag-list').addEventListener('click', e => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+    if (b.dataset.rm) { items.splice(+b.dataset.rm, 1); return save(); }
+    const it = items[+(b.dataset.i ?? -1)]; if (!it) return;
+    it.qty = Math.max(0, Math.min(10, it.qty + Number(b.dataset.d)));
+    if (!it.qty) items = items.filter(x => x !== it);
+    save();
+  });
+
+  const open = (justAdded = false) => { $('bag-added').hidden = !justAdded; if (!dlg.open) dlg.showModal(); };
+  document.addEventListener('click', e => { if ((e.target as HTMLElement).closest('[data-bag-open]')) { e.preventDefault(); open(); } });
+  $('bag-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('bag-clear').addEventListener('click', () => { items = []; save(); });
+
+  window.addEventListener('bag:add', (e: Event) => {
+    const it = (e as CustomEvent<Item>).detail;
+    const found = items.find(x => x.key === it.key);
+    if (found) found.qty = Math.min(10, found.qty + it.qty); else items.push(it);
+    save(); open(true);
+  });
+
+  ($('bag-form') as HTMLFormElement).addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target as HTMLFormElement);
+    const lines = [cfg.intro, ''];
+    items.forEach((i, n) => lines.push(`${n + 1}. ${i.name} — ${[i.size, i.colour].filter(Boolean).join(' / ')} × ${i.qty} — ${money(i.price * i.qty)}`));
+    lines.push('', `${cfg.l.total}: ${money(total())}`);
+    const name = String(f.get('name') || '').trim(), area = String(f.get('area') || '').trim();
+    if (name) lines.push(`${cfg.l.name}: ${name}`);
+    if (area) lines.push(`${cfg.l.area}: ${area}`);
+    window.open(`https://wa.me/${cfg.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+  });
+
+  window.addEventListener('storage', ev => { if (ev.key === KEY) { try { items = JSON.parse(ev.newValue || '[]'); } catch {} render(); } });
+  render();
+</script>

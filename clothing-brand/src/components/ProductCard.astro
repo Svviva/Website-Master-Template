@@ -1,15 +1,15 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { href, pick, price, t, type Lang } from '../i18n';
-interface Props { p: CollectionEntry<'products'>; lang: Lang }
-const { p, lang } = Astro.props;
+interface Props { p: CollectionEntry<'products'>; lang: Lang; eager?: boolean }
+const { p, lang, eager = false } = Astro.props;
 const d = p.data;
 const s = t[lang];
 const name = pick(d, 'name', lang);
 ---
-<a class="card reveal" href={href(lang, `/shop/${p.id}/`)} data-cat={d.category}>
+<a class={eager ? 'card' : 'card reveal'} href={href(lang, `/shop/${p.id}/`)} data-cat={d.category} data-price={d.price} data-order={d.order} data-name={name.toLowerCase()} data-search={`${name} ${d.name} ${d.category} ${d.colors.map(c => c.name).join(" ")}`.toLowerCase()}>
   <div class="card-img">
-    <img src={d.image} alt={name} width="400" height="400" loading="lazy" />
+    <img src={d.image} alt={name} width="400" height="400" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
     {d.soldOut ? <span class="tag tag-out">{s.badges.soldOut}</span> : d.badge && <span class={`tag tag-${d.badge}`}>{s.badges[d.badge]}</span>}
   </div>
   <div class="card-body">

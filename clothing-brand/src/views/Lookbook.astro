@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { href, pick, t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const drops = (await getCollection('lookbook')).sort((a, b) => +b.data.date - +a.data.date);
+const products = new Map((await getCollection('products')).map(p => [p.id, p]));
+const fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : 'en-GB', { month: 'long', year: 'numeric' });
+---
+<Base lang={lang} title={s.lookbookTitle} description={s.lookbookIntro}>
+  <section class="page-head">
+    <div class="wrap">
+      <h1 class="display">{s.lookbookTitle}</h1>
+      <p class="lead">{s.lookbookIntro}</p>
+    </div>
+  </section>
+  {drops.map((drop, di) => (
+    <section class="sec sec-tight lb-drop" id={drop.id}>
+      <div class="wrap">
+        <div class="lb-head">
+          <p class="kicker">{fmt.format(drop.data.date)}</p>
+          <h2 class="display-sm">{pick(drop.data, 'title', lang)}</h2>
+          {pick(drop.data, 'description', lang) && <p class="lead">{pick(drop.data, 'description', lang)}</p>}
+        </div>
+        <div class="lb-grid">
+          {drop.data.looks.map((look, i) => {
+            const linked = look.products.map(id => products.get(id)).filter(Boolean);
+            return (
+              <figure class={`look reveal tone-${look.tone}`}>
+                <div class="look-img">
+                  <img src={look.image} alt={pick(look, 'caption', lang)} loading={di === 0 && i < 2 ? 'eager' : 'lazy'} width="800" height="1000" />
+                  <span class="look-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                </div>
+                <figcaption>
+                  {pick(look, 'caption', lang) && <span>{pick(look, 'caption', lang)}</span>}
+                  {linked.length > 0 && (
+                    <span class="look-links">{s.shopLook}: {linked.map((p, j) => <>{j > 0 && ', '}<a href={href(lang, `/shop/${p!.id}/`)}>{pick(p!.data, 'name', lang)}</a></>)}</span>
+                  )}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
