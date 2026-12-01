@@ -4,33 +4,31 @@ import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import site from '../data/site.json';
 import { CATEGORIES } from '../content.config';
-import { brand, href, pick, t, waLink, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const s = t[lang];
+import { brand, t, waLink } from '../i18n';
+const s = t;
 const all = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
 const featured = all.filter(p => p.data.featured).slice(0, 4);
 const catImage = (c: string) => all.find(p => p.data.category === c)?.data.image;
-const wa = waLink(s.waEnquiry(brand(lang)));
+const wa = waLink(s.waEnquiry(brand()));
 const nextDate = site.nextDropDate ? new Date(site.nextDropDate) : null;
 const showCountdown = !!nextDate && !isNaN(+nextDate) && +nextDate > Date.now();
-const notify = waLink(s.waNotify(brand(lang), pick(site, 'nextDropName', lang)));
+const notify = waLink(s.waNotify(brand(), site.nextDropName));
 const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl], ['X', site.twitterUrl]].filter(([, u]) => u);
 ---
-<Base lang={lang}>
+<Base>
   <section class="hero">
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <p class="kicker"><span class="dot"></span>{pick(site, 'dropName', lang)} — {s.heroKicker}</p>
+        <p class="kicker"><span class="dot"></span>{site.dropName} — {s.heroKicker}</p>
         <h1 class="display">{s.heroTitle[0]}<br /><span class="outline">{s.heroTitle[1]}</span></h1>
-        <p class="lead">{pick(site, 'tagline', lang)}</p>
+        <p class="lead">{site.tagline}</p>
         <div class="row">
-          <a class="btn" href={href(lang, '/shop/')}>{s.heroCta}</a>
+          <a class="btn" href="/shop/">{s.heroCta}</a>
           {wa && <a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">{s.orderWa}</a>}
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="hero-stamp">{pick(site, 'dropName', lang)}</div>
+        <div class="hero-stamp">{site.dropName}</div>
         <img src={featured[1]?.data.image ?? all[0]?.data.image} alt="" width="400" height="400" />
       </div>
     </div>
@@ -42,7 +40,7 @@ const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], [
       <div class="wrap drop-cd-in">
         <div>
           <p class="kicker"><span class="dot"></span>{s.nextDrop}</p>
-          <h2 id="cd-title" class="display-sm">{pick(site, 'nextDropName', lang)}</h2>
+          <h2 id="cd-title" class="display-sm">{site.nextDropName}</h2>
         </div>
         <div class="cd" role="timer" aria-live="off">
           {s.units.map((u, i) => <div class="cd-cell"><b data-u={i}>--</b><span>{u}</span></div>)}
@@ -58,9 +56,9 @@ const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], [
     <div class="wrap">
       <div class="sec-head">
         <h2 class="display-sm">{s.featured}</h2>
-        <a class="link" href={href(lang, '/shop/')}>{s.viewAll} {lang === 'ar' ? '←' : '→'}</a>
+        <a class="link" href="/shop/">{s.viewAll} →</a>
       </div>
-      <div class="grid">{featured.map(p => <ProductCard p={p} lang={lang} />)}</div>
+      <div class="grid">{featured.map(p => <ProductCard p={p} />)}</div>
     </div>
   </section>
 
@@ -69,7 +67,7 @@ const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], [
       <h2 class="display-sm">{s.categoriesTitle}</h2>
       <div class="cats">
         {CATEGORIES.filter(c => catImage(c)).map(c => (
-          <a class="cat reveal" href={href(lang, `/shop/?cat=${c}`)}>
+          <a class="cat reveal" href={`/shop/?cat=${c}`}>
             <img src={catImage(c)} alt="" width="400" height="400" loading="lazy" />
             <span>{s.categories[c]}</span>
           </a>
@@ -96,7 +94,7 @@ const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], [
       <div class="row">
         {socials.map(([l, u]) => <a class="btn btn-dark" href={u} target="_blank" rel="noopener">{l}</a>)}
         {wa && <a class="btn btn-dark" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
-        {!socials.length && !wa && <a class="btn btn-dark" href={href(lang, '/contact/')}>{s.nav.contact}</a>}
+        {!socials.length && !wa && <a class="btn btn-dark" href="/contact/">{s.nav.contact}</a>}
       </div>
     </div>
   </section>

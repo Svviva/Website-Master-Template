@@ -1,13 +1,12 @@
 ---
 // Slide-in bag. Items live in the visitor's browser (localStorage) and are sent as one WhatsApp message.
-import { brand, href, priceFormat, t, waDigits, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const s = t[lang];
+import site from '../data/site.json';
+import { brand, t, waDigits } from '../i18n';
+const s = t;
 const cfg = {
   wa: waDigits(),
-  intro: s.waOrder(brand(lang)),
-  fmt: priceFormat(lang),
+  intro: s.waOrder(brand()),
+  cur: site.currency,
   l: { size: s.size, colour: s.colour, total: s.bag.total, name: s.bag.name, area: s.bag.area, remove: s.bag.remove, items: s.bag.items, open: s.bag.open },
 };
 ---
@@ -21,7 +20,7 @@ const cfg = {
     <ul class="bag-list" id="bag-list"></ul>
     <div class="bag-empty" id="bag-empty">
       <p class="muted">{s.bag.empty}</p>
-      <a class="btn" href={href(lang, '/shop/')}>{s.bag.keepShopping}</a>
+      <a class="btn" href="/shop/">{s.bag.keepShopping}</a>
     </div>
     <form class="bag-foot" id="bag-form" hidden>
       <p class="bag-sub"><span>{s.bag.subtotal}</span><b id="bag-total"></b></p>
@@ -42,7 +41,7 @@ const cfg = {
   const dlg = document.getElementById('bag') as HTMLDialogElement;
   const cfg = JSON.parse(dlg.dataset.cfg || '{}');
   const $ = (id: string) => document.getElementById(id)!;
-  const money = (n: number) => { const v = n.toLocaleString('en-US'); return cfg.fmt.after ? `${v} ${cfg.fmt.cur}` : `${cfg.fmt.cur} ${v}`; };
+  const money = (n: number) => `${cfg.cur} ${n.toLocaleString('en-US')}`;
   const esc = (x: string) => x.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   let items: Item[] = [];

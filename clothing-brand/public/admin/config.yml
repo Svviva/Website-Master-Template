@@ -14,7 +14,6 @@ collections:
     summary: "{{name}} — {{price}}"
     fields:
       - { label: "Name (English)", name: "name", widget: "string" }
-      - { label: "Name (Arabic, optional)", name: "name_ar", widget: "string", required: false }
       - { label: "Category", name: "category", widget: "select", options: ["tees", "hoodies", "bottoms", "outerwear", "accessories"] }
       - { label: "Price", name: "price", widget: "number", value_type: "int" }
       - { label: "Old price (shows as a sale)", name: "compareAtPrice", widget: "number", value_type: "int", required: false }
@@ -26,7 +25,6 @@ collections:
         required: false
         fields:
           - { label: "Colour (English)", name: "name", widget: "string" }
-          - { label: "Colour (Arabic, optional)", name: "name_ar", widget: "string", required: false }
           - { label: "Swatch", name: "hex", widget: "color" }
       - { label: "Sizes", name: "sizes", widget: "list", hint: "e.g. S, M, L, XL", default: ["S", "M", "L", "XL"] }
       - { label: "Badge", name: "badge", widget: "select", options: ["new", "limited"], required: false }
@@ -34,7 +32,6 @@ collections:
       - { label: "Show on home page", name: "featured", widget: "boolean", default: false }
       - { label: "Sort order", name: "order", widget: "number", value_type: "int", default: 10 }
       - { label: "Description (English)", name: "description", widget: "text" }
-      - { label: "Description (Arabic, optional)", name: "description_ar", widget: "text", required: false }
   - name: "lookbook"
     label: "Lookbook"
     folder: "clothing-brand/src/content/lookbook"
@@ -43,17 +40,14 @@ collections:
     identifier_field: title
     fields:
       - { label: "Drop name (English)", name: "title", widget: "string" }
-      - { label: "Drop name (Arabic, optional)", name: "title_ar", widget: "string", required: false }
       - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
       - { label: "Intro (English)", name: "description", widget: "text", required: false }
-      - { label: "Intro (Arabic, optional)", name: "description_ar", widget: "text", required: false }
       - label: "Looks"
         name: "looks"
         widget: "list"
         fields:
           - { label: "Photo", name: "image", widget: "image" }
           - { label: "Caption (English)", name: "caption", widget: "string", required: false }
-          - { label: "Caption (Arabic, optional)", name: "caption_ar", widget: "string", required: false }
           - { label: "Background colour", name: "tone", widget: "select", options: ["bone", "gold", "red", "green", "dark"], default: "bone" }
           - { label: "Products in this look (file names, e.g. core-logo-hoodie)", name: "products", widget: "list", required: false }
   - name: "settings"
@@ -64,18 +58,12 @@ collections:
         file: "clothing-brand/src/data/site.json"
         fields:
           - { label: "Brand name (English)", name: "brandName", widget: "string" }
-          - { label: "Brand name (Arabic)", name: "brandName_ar", widget: "string" }
           - { label: "Tagline (English)", name: "tagline", widget: "string" }
-          - { label: "Tagline (Arabic)", name: "tagline_ar", widget: "string" }
           - { label: "Current drop name (English)", name: "dropName", widget: "string" }
-          - { label: "Current drop name (Arabic)", name: "dropName_ar", widget: "string" }
           - { label: "Next drop name (English)", name: "nextDropName", widget: "string", required: false }
-          - { label: "Next drop name (Arabic)", name: "nextDropName_ar", widget: "string", required: false }
           - { label: "Next drop date & time (countdown hides when empty or past)", name: "nextDropDate", widget: "datetime", required: false }
           - { label: "City (English)", name: "city", widget: "string" }
-          - { label: "City (Arabic)", name: "city_ar", widget: "string" }
           - { label: "Currency code (English pages)", name: "currency", widget: "string" }
-          - { label: "Currency (Arabic pages)", name: "currency_ar", widget: "string" }
           - { label: "Currency code for Google (e.g. GHS)", name: "currencyCode", widget: "string" }
           - { label: "WhatsApp number (country code + number, digits only, e.g. 233XXXXXXXXX)", name: "whatsappNumber", widget: "string", required: false }
           - { label: "Email", name: "email", widget: "string", required: false }
@@ -83,12 +71,7 @@ collections:
           - { label: "TikTok URL", name: "tiktokUrl", widget: "string", required: false }
           - { label: "Snapchat URL", name: "snapchatUrl", widget: "string", required: false }
           - { label: "X (Twitter) URL", name: "twitterUrl", widget: "string", required: false }
-          - { label: "Turn on Arabic pages", name: "arabicEnabled", widget: "boolean", default: false }
           - { label: "Delivery info (English)", name: "deliveryInfo", widget: "text" }
-          - { label: "Delivery info (Arabic)", name: "deliveryInfo_ar", widget: "text" }
           - { label: "Payment info (English)", name: "paymentInfo", widget: "text" }
-          - { label: "Payment info (Arabic)", name: "paymentInfo_ar", widget: "text" }
           - { label: "Returns info (English)", name: "returnsInfo", widget: "text" }
-          - { label: "Returns info (Arabic)", name: "returnsInfo_ar", widget: "text" }
           - { label: "About text (English)", name: "aboutText", widget: "text" }
-          - { label: "About text (Arabic)", name: "aboutText_ar", widget: "text" }

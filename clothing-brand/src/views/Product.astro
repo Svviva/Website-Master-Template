@@ -3,41 +3,41 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import site from '../data/site.json';
-import { brand, href, pick, price, t, waDigits, waLink, type Lang } from '../i18n';
-interface Props { product: CollectionEntry<'products'>; lang: Lang }
-const { product, lang } = Astro.props;
-const s = t[lang];
+import { brand, price, t, waDigits, waLink } from '../i18n';
+interface Props { product: CollectionEntry<'products'> }
+const { product } = Astro.props;
+const s = t;
 const d = product.data;
-const name = pick(d, 'name', lang);
+const name = d.name;
 const images = [d.image, ...(d.gallery ?? [])];
 const related = (await getCollection('products'))
   .filter(p => p.id !== product.id && !p.data.soldOut)
   .sort((a, b) => Number(b.data.category === d.category) - Number(a.data.category === d.category) || a.data.order - b.data.order)
   .slice(0, 4);
 const oneSize = d.sizes.length === 1;
-const url = href(lang, `/shop/${product.id}/`);
+const url = `/shop/${product.id}/`;
 const orderData = {
   wa: waDigits(),
-  intro: s.waOrder(brand(lang)),
+  intro: s.waOrder(brand()),
   id: product.id,
   name,
   unit: d.price,
   image: d.image,
   url,
-  price: price(d.price, lang),
+  price: price(d.price),
   l: { size: s.size, colour: s.colour, qty: s.qty },
   selectSize: s.selectSize,
 };
-const restockLink = waLink(s.waRestock(brand(lang), name));
+const restockLink = waLink(s.waRestock(brand(), name));
 const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).toString() : p);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name,
-  description: pick(d, 'description', lang),
+  description: d.description,
   image: images.map(abs),
   category: s.categories[d.category],
-  brand: { '@type': 'Brand', name: brand(lang) },
+  brand: { '@type': 'Brand', name: brand() },
   offers: {
     '@type': 'Offer',
     price: d.price,
@@ -47,10 +47,10 @@ const jsonLd = {
   },
 };
 ---
-<Base lang={lang} title={name} description={pick(d, 'description', lang)} image={d.image} jsonLd={jsonLd}>
+<Base title={name} description={d.description} image={d.image} jsonLd={jsonLd}>
   <section class="sec sec-tight">
     <div class="wrap">
-      <a class="link back" href={href(lang, '/shop/')}>{s.back}</a>
+      <a class="link back" href="/shop/">{s.back}</a>
       <div class="pdp">
         <div class="pdp-media">
           {images.map((src, i) => <div class="pdp-img"><img src={src} alt={i === 0 ? name : ''} width="800" height="800" /></div>)}
@@ -59,18 +59,18 @@ const jsonLd = {
         <form class="pdp-info" id="order" data-order={JSON.stringify(orderData)}>
           <p class="kicker">{s.categories[d.category]}</p>
           <h1 class="display-sm">{name}</h1>
-          <p class="pdp-price">{d.compareAtPrice && <s>{price(d.compareAtPrice, lang)}</s>} {price(d.price, lang)}</p>
-          <p class="lead">{pick(d, 'description', lang)}</p>
+          <p class="pdp-price">{d.compareAtPrice && <s>{price(d.compareAtPrice)}</s>} {price(d.price)}</p>
+          <p class="lead">{d.description}</p>
 
           {d.colors.length > 0 && (
             <fieldset>
-              <legend>{s.colour}: <b id="colour-name">{pick(d.colors[0], 'name', lang)}</b></legend>
+              <legend>{s.colour}: <b id="colour-name">{d.colors[0].name}</b></legend>
               <div class="swatches">
                 {d.colors.map((c, i) => (
-                  <label class="swatch" title={pick(c, 'name', lang)}>
-                    <input type="radio" name="colour" value={pick(c, 'name', lang)} checked={i === 0} />
+                  <label class="swatch" title={c.name}>
+                    <input type="radio" name="colour" value={c.name} checked={i === 0} />
                     <span style={`background:${c.hex}`}></span>
-                    <span class="sr">{pick(c, 'name', lang)}</span>
+                    <span class="sr">{c.name}</span>
                   </label>
                 ))}
               </div>
@@ -78,7 +78,7 @@ const jsonLd = {
           )}
 
           <fieldset>
-            <legend>{s.size} <a class="link small" href={href(lang, '/faq/#sizes')}>{s.sizeGuide}</a></legend>
+            <legend>{s.size} <a class="link small" href="/faq/#sizes">{s.sizeGuide}</a></legend>
             <div class="sizes">
               {d.sizes.map(z => <label class="size"><input type="radio" name="size" value={z} checked={oneSize} disabled={d.soldOut} /><span>{z}</span></label>)}
             </div>
@@ -104,9 +104,9 @@ const jsonLd = {
           <p class="small muted">{s.orderNote}</p>
 
           <div class="info">
-            <details open><summary>{s.delivery}</summary><p>{pick(site, 'deliveryInfo', lang)}</p></details>
-            <details><summary>{s.payment}</summary><p>{pick(site, 'paymentInfo', lang)}</p></details>
-            <details><summary>{s.returns}</summary><p>{pick(site, 'returnsInfo', lang)}</p></details>
+            <details open><summary>{s.delivery}</summary><p>{site.deliveryInfo}</p></details>
+            <details><summary>{s.payment}</summary><p>{site.paymentInfo}</p></details>
+            <details><summary>{s.returns}</summary><p>{site.returnsInfo}</p></details>
           </div>
         </form>
       </div>
@@ -116,7 +116,7 @@ const jsonLd = {
     <section class="sec sec-alt">
       <div class="wrap">
         <h2 class="display-sm">{s.youMayLike}</h2>
-        <div class="grid">{related.map(p => <ProductCard p={p} lang={lang} />)}</div>
+        <div class="grid">{related.map(p => <ProductCard p={p} />)}</div>
       </div>
     </section>
   )}

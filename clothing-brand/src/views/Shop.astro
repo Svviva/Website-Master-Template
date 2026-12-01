@@ -3,14 +3,12 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { CATEGORIES } from '../content.config';
-import { t, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const s = t[lang];
+import { t } from '../i18n';
+const s = t;
 const all = (await getCollection('products')).sort((a, b) => Number(a.data.soldOut) - Number(b.data.soldOut) || a.data.order - b.data.order);
 const cats = CATEGORIES.filter(c => all.some(p => p.data.category === c));
 ---
-<Base lang={lang} title={s.shopTitle}>
+<Base title={s.shopTitle}>
   <section class="page-head">
     <div class="wrap">
       <h1 class="display">{s.shopTitle}</h1>
@@ -39,7 +37,7 @@ const cats = CATEGORIES.filter(c => all.some(p => p.data.category === c));
       </div>
       <h2 class="sr">{s.shopTitle}</h2>
       <p class="muted no-match" id="no-match" hidden>{s.noMatch}</p>
-      {all.length ? <div class="grid" id="grid">{all.map((p, i) => <ProductCard p={p} lang={lang} eager={i < 4} />)}</div> : <p class="muted">{s.empty}</p>}
+      {all.length ? <div class="grid" id="grid">{all.map((p, i) => <ProductCard p={p} eager={i < 4} />)}</div> : <p class="muted">{s.empty}</p>}
     </div>
   </section>
 </Base>

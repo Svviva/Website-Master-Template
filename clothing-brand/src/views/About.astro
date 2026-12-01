@@ -1,23 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
-import { brand, href, pick, t, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const s = t[lang];
+import { brand, t } from '../i18n';
+const s = t;
 ---
-<Base lang={lang} title={s.aboutTitle}>
+<Base title={s.aboutTitle}>
   <section class="page-head">
     <div class="wrap">
-      <p class="kicker">{brand(lang)}</p>
+      <p class="kicker">{brand()}</p>
       <h1 class="display">{s.aboutTitle}</h1>
     </div>
   </section>
   <section class="sec sec-tight">
     <div class="wrap about">
-      <p class="statement">{pick(site, 'tagline', lang)}</p>
-      <div class="prose">{pick(site, 'aboutText', lang).split('\n').map(p => <p>{p}</p>)}</div>
-      <a class="btn" href={href(lang, '/shop/')}>{s.heroCta}</a>
+      <p class="statement">{site.tagline}</p>
+      <div class="prose">{site.aboutText.split('\n').map(p => <p>{p}</p>)}</div>
+      <a class="btn" href="/shop/">{s.heroCta}</a>
     </div>
   </section>
 </Base>

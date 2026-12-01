@@ -1,18 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
-import { pick, SIZE_TABLE, t, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const s = t[lang];
+import { SIZE_TABLE, t } from '../i18n';
+const s = t;
 const faq = [
   ...s.faq,
-  [s.delivery, pick(site, 'deliveryInfo', lang)],
-  [s.payment, pick(site, 'paymentInfo', lang)],
-  [s.returns, pick(site, 'returnsInfo', lang)],
+  [s.delivery, site.deliveryInfo],
+  [s.payment, site.paymentInfo],
+  [s.returns, site.returnsInfo],
 ];
 ---
-<Base lang={lang} title={s.faqTitle}>
+<Base title={s.faqTitle}>
   <section class="page-head">
     <div class="wrap"><h1 class="display">{s.faqTitle}</h1></div>
   </section>

@@ -1,12 +1,8 @@
 ---
 import site from '../data/site.json';
-import { arabicEnabled, brand, href, pick, t, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const s = t[lang];
+import { brand, t } from '../i18n';
+const s = t;
 const path = Astro.url.pathname;
-const bare = path.replace(/^\/ar(?=\/|$)/, '') || '/';
-const other = lang === 'ar' ? bare : `/ar${bare}`;
 const nav = [
   { path: '/shop/', label: s.nav.shop },
   { path: '/lookbook/', label: s.nav.lookbook },
@@ -14,21 +10,20 @@ const nav = [
   { path: '/faq/', label: s.nav.faq },
   { path: '/contact/', label: s.nav.contact },
 ];
-const ticker = [s.ticker[0] + ' — ' + pick(site, 'dropName', lang), s.ticker[1], s.ticker[2], s.ticker[3]];
+const ticker = [s.ticker[0] + ' — ' + site.dropName, s.ticker[1], s.ticker[2], s.ticker[3]];
 ---
 <div class="ticker" aria-hidden="true"><div class="ticker-track">{[0, 1, 2, 3].map(() => ticker.map(x => <span>{x}<i>✦</i></span>))}</div></div>
 <header class="hdr">
   <div class="wrap hdr-in">
-    <a class="logo" href={href(lang, '/')}>{brand(lang)}</a>
+    <a class="logo" href="/">{brand()}</a>
     <nav aria-label={s.menu}>
       <ul id="nav" class="nav">
-        {nav.map(n => <li><a href={href(lang, n.path)} aria-current={bare.startsWith(n.path) ? 'page' : undefined}>{n.label}</a></li>)}
+        {nav.map(n => <li><a href={n.path} aria-current={path.startsWith(n.path) ? 'page' : undefined}>{n.label}</a></li>)}
       </ul>
     </nav>
     <div class="hdr-actions">
-      {arabicEnabled && <a class="lang" href={other} hreflang={lang === 'ar' ? 'en' : 'ar'} aria-label={s.langSwitchLabel}>{s.langSwitch}</a>}
-      <a class="btn btn-sm" href={href(lang, '/shop/')}>{s.nav.shop}</a>
-      <a class="bag-btn" href={href(lang, '/shop/')} data-bag-open aria-label={s.bag.open}>
+      <a class="btn btn-sm" href="/shop/">{s.nav.shop}</a>
+      <a class="bag-btn" href="/shop/" data-bag-open aria-label={s.bag.open}>
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
         <span class="bag-count" hidden>0</span>
       </a>

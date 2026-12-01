@@ -1,13 +1,13 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { href, pick, price, t, type Lang } from '../i18n';
-interface Props { p: CollectionEntry<'products'>; lang: Lang; eager?: boolean }
-const { p, lang, eager = false } = Astro.props;
+import { price, t } from '../i18n';
+interface Props { p: CollectionEntry<'products'>; eager?: boolean }
+const { p, eager = false } = Astro.props;
 const d = p.data;
-const s = t[lang];
-const name = pick(d, 'name', lang);
+const s = t;
+const name = d.name;
 ---
-<a class={eager ? 'card' : 'card reveal'} href={href(lang, `/shop/${p.id}/`)} data-cat={d.category} data-price={d.price} data-order={d.order} data-name={name.toLowerCase()} data-search={`${name} ${d.name} ${d.category} ${d.colors.map(c => c.name).join(" ")}`.toLowerCase()}>
+<a class={eager ? 'card' : 'card reveal'} href={`/shop/${p.id}/`} data-cat={d.category} data-price={d.price} data-order={d.order} data-name={name.toLowerCase()} data-search={`${name} ${d.name} ${d.category} ${d.colors.map(c => c.name).join(" ")}`.toLowerCase()}>
   <div class="card-img">
     <img src={d.image} alt={name} width="400" height="400" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
     {d.soldOut ? <span class="tag tag-out">{s.badges.soldOut}</span> : d.badge && <span class={`tag tag-${d.badge}`}>{s.badges[d.badge]}</span>}
@@ -15,8 +15,8 @@ const name = pick(d, 'name', lang);
   <div class="card-body">
     <h3>{name}</h3>
     <p class="card-price">
-      {d.compareAtPrice && <s>{price(d.compareAtPrice, lang)}</s>}
-      <span>{price(d.price, lang)}</span>
+      {d.compareAtPrice && <s>{price(d.compareAtPrice)}</s>}
+      <span>{price(d.price)}</span>
     </p>
     {d.colors.length > 1 && <p class="dots" aria-hidden="true">{d.colors.map(c => <i style={`background:${c.hex}`}></i>)}</p>}
   </div>

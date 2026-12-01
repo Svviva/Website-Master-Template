@@ -1,14 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
-import { brand, pick, t, waLink, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const s = t[lang];
-const wa = waLink(s.waEnquiry(brand(lang)));
+import { brand, t, waLink } from '../i18n';
+const s = t;
+const wa = waLink(s.waEnquiry(brand()));
 const links = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl], ['X', site.twitterUrl]].filter(([, u]) => u);
 ---
-<Base lang={lang} title={s.contactTitle}>
+<Base title={s.contactTitle}>
   <section class="page-head">
     <div class="wrap">
       <h1 class="display">{s.contactTitle}</h1>
@@ -21,7 +19,7 @@ const links = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['S
       <dl class="contact-list">
         {site.email && <><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></>}
         {links.map(([l, u]) => <><dt>{l}</dt><dd><a href={u} target="_blank" rel="noopener">{u.replace(/^https?:\/\/(www\.)?/, '')}</a></dd></>)}
-        <dt>{s.delivery}</dt><dd>{pick(site, 'deliveryInfo', lang)}</dd>
+        <dt>{s.delivery}</dt><dd>{site.deliveryInfo}</dd>
       </dl>
     </div>
   </section>

@@ -1,19 +1,18 @@
 # Clothing brand website (Ghanaian streetwear)
 
 A streetwear store for a Ghanaian youth brand, built with Astro. Prices are in Ghana cedis (GH₵) and the colours follow the Ghana flag (gold, red, green, black), including an original kente-inspired stripe.
-Arabic (right-to-left) pages are built in but switched off. Set `"arabicEnabled": true` in `src/data/site.json` to turn them on.
-Customers browse products, pick size, colour and quantity, and tap **Order on WhatsApp**. The order message is written for them. There is no online payment, cart or account.
+Customers browse products, pick size, colour and quantity, and tap **Buy now on WhatsApp**. The order message is written for them. Customers can also collect several pieces in a bag and send them as one order. There is no online payment and no customer accounts.
 
 ## Pages
-| Page | Arabic (if on) | What it is |
-|---|---|---|
-| `/` | `/ar/` | Home: hero, featured drop, categories, how to order |
-| `/shop/` | `/ar/shop/` | All products with category filters (`?cat=hoodies` works as a link) |
-| `/shop/<product>/` | `/ar/shop/<product>/` | Product page with size/colour/qty and WhatsApp order |
-| `/lookbook/` | `/ar/lookbook/` | Campaign photos per drop, each look links to its products |
-| `/about/` | `/ar/about/` | Brand story |
-| `/faq/` | `/ar/faq/` | Size guide, ordering, delivery, payment, returns |
-| `/contact/` | `/ar/contact/` | WhatsApp, email, socials |
+| Page | What it is |
+|---|---|
+| `/` | Home: hero, featured drop, categories, how to order |
+| `/shop/` | All products with category filters (`?cat=hoodies` works as a link) |
+| `/shop/<product>/` | Product page with size/colour/qty and WhatsApp order |
+| `/lookbook/` | Campaign photos per drop, each look links to its products |
+| `/about/` | Brand story |
+| `/faq/` | Size guide, ordering, delivery, payment, returns |
+| `/contact/` | WhatsApp, email, socials |
 
 ## Features
 - **Bag:** customers add several pieces, then send one WhatsApp message with every item, size, colour, quantity, the total, their name and delivery area. The bag is kept in their browser between visits. A **Buy now** button still sends a single item straight away.
@@ -24,7 +23,7 @@ Customers browse products, pick size, colour and quantity, and tap **Order on Wh
 - **Speed:** Lighthouse (mobile) scores 100 for performance, accessibility, best practices and SEO on home, shop, product and lookbook pages. Fonts load without blocking the page.
 
 
-- [ ] `src/data/site.json`: brand name (both languages), tagline, city, currency, **WhatsApp number** (country code, digits only, e.g. 233XXXXXXXXX), email, social links (Instagram, TikTok, Snapchat, X), delivery / payment (e.g. MoMo) / returns text, about text.
+- [ ] `src/data/site.json`: brand name, tagline, city, currency, **WhatsApp number** (country code, digits only, e.g. 233XXXXXXXXX), email, social links (Instagram, TikTok, Snapchat, X), delivery / payment (e.g. MoMo) / returns text, about text.
   Until a WhatsApp number is set, order buttons show "WhatsApp ordering opens soon".
 - [ ] `src/content/products/`: the 8 products are **samples**. Prices are sample cedi amounts. Replace the names, prices, sizes and colours with your real ones.
 - [ ] Product images in `public/images/products/` are drawn placeholders. Replace them with real photos of your pieces (square, ideally on a plain light background).
