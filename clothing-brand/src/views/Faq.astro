@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import site from '../data/site.json';
+import SizeFinder from '../components/SizeFinder.astro';
 import { SIZE_TABLE, t } from '../i18n';
 const s = t;
 const faq = [
@@ -17,12 +18,15 @@ const faq = [
   <section class="sec sec-tight" id="sizes">
     <div class="wrap">
       <h2 class="display-sm">{s.sizeGuide}</h2>
+      <div class="size-grid">
+      <SizeFinder mode="any" inline id="faq-finder" />
       <div class="table-wrap">
         <table class="size-table">
           <caption>{s.sizeTableCaption}</caption>
           <thead><tr>{s.sizeHead.map(h => <th scope="col">{h}</th>)}</tr></thead>
           <tbody>{SIZE_TABLE.map(([z, c, l]) => <tr><th scope="row">{z}</th><td>{c}</td><td>{l}</td></tr>)}</tbody>
         </table>
+      </div>
       </div>
     </div>
   </section>

@@ -341,3 +341,64 @@ dialog.bag::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
 .look:nth-child(5n+1){display:flex;flex-direction:column}
 .look:nth-child(5n+1) .look-img{flex:1;height:auto}
 @media (min-width:861px){.look:nth-child(5n){grid-column:span 4}.look:nth-child(5n) .look-img{aspect-ratio:8/5}}
+
+/* size finder */
+.legend-links{display:flex;gap:16px;align-items:center;margin-inline-start:auto}
+.link-btn-inline{background:none;border:0;border-bottom:2px solid var(--acid);padding:0 0 2px;color:inherit;cursor:pointer;font:inherit;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+dialog.sf{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
+dialog.sf::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+dialog.sf[open]{animation:sf-in .22s ease}
+@keyframes sf-in{from{opacity:0;transform:translateY(12px)}}
+.sf-form{display:grid;gap:4px;padding:20px 22px 22px}
+.sf-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.sf-head h2{margin:0;font-size:34px}
+.sf fieldset{margin-bottom:18px}
+.sf fieldset[hidden],.sf .field[hidden],.sf-body[hidden],.sf-result[hidden]{display:none}
+.sf .size span{min-width:0;height:44px;font-size:13px}
+.sf-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.sf-body:has(.field[hidden]){grid-template-columns:1fr}
+.sf-result{margin:8px 0 12px;padding:18px;border:2px solid var(--acid);border-radius:var(--r);display:grid;gap:10px;background:var(--surface)}
+.sf-label{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sf-size{font-family:var(--display);font-size:72px;line-height:1;color:var(--acid)}
+.sf-notes{margin:0;padding-inline-start:18px;color:var(--muted);font-size:14px;display:grid;gap:4px}
+.sf-notes:empty{display:none}
+.sf-inline{border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.sf-inline .sf-form{padding:22px}
+.sf-inline .field input{background:var(--bg)}
+.size-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+
+/* fit pics wall */
+.wall{columns:4 240px;column-gap:16px}
+.wall .fit{break-inside:avoid;margin:0 0 20px}
+.wall-row{columns:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.wall-row .fit{margin:0}
+.fit-img{position:relative;border-radius:var(--r);overflow:hidden;display:grid;place-items:center;background:var(--bone)}
+.fit-img img{width:100%;height:auto}
+.fit-ph .fit-img{aspect-ratio:4/5;outline:2px dashed rgba(255,255,255,.28);outline-offset:-10px}
+.wall .fit-ph:nth-child(3n+2) .fit-img{aspect-ratio:1}
+.wall .fit-ph:nth-child(4n+3) .fit-img{aspect-ratio:3/4}
+.wall-row .fit-ph .fit-img{aspect-ratio:4/5}
+.fit-ph .fit-img img{width:62%}
+.fit.tone-gold .fit-img{background:var(--acid)}.fit.tone-red .fit-img{background:var(--red)}.fit.tone-green .fit-img{background:var(--green)}.fit.tone-dark .fit-img{background:#1b1b1b}
+.tag-ph{background:rgba(0,0,0,.75);color:var(--text)}
+.fit figcaption{display:grid;gap:2px;padding-top:10px;font-size:14px}
+.fit-handle{font-weight:800;color:var(--acid)}
+.fit-wearing{color:var(--muted)}
+.fit-wearing a{color:var(--text);border-bottom:1px solid var(--acid)}
+.wall-cta{display:grid;gap:14px;margin-bottom:36px;padding:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.wall-cta-sm{padding:0;border:0;background:none;margin:0}
+.hashtag{color:var(--acid);white-space:nowrap}
+.wall-empty{padding:40px 0}
+.btn[aria-disabled=true]{background:var(--surface);border-color:var(--line);color:var(--muted);cursor:default;transform:none;box-shadow:none}
+
+@media (max-width:1024px){.nav{gap:14px}.nav a{font-size:12px;letter-spacing:.06em}}
+@media (max-width:860px){
+  .size-grid{grid-template-columns:1fr}
+  .wall-row{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:600px){
+  .wall{columns:2;column-gap:10px}
+  .wall .fit{margin-bottom:14px}
+  .sf-form{padding:16px}
+  .legend-links{gap:12px}
+}

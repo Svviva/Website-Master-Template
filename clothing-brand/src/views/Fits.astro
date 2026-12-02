@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import FitTile from '../components/FitTile.astro';
+import GetOnWall from '../components/GetOnWall.astro';
+import { t } from '../i18n';
+const s = t.fitsPage;
+const fits = (await getCollection('fits')).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base title={s.title} description={s.intro}>
+  <section class="page-head">
+    <div class="wrap">
+      <h1 class="display">{s.title}</h1>
+      <p class="lead">{s.intro}</p>
+    </div>
+  </section>
+  <section class="sec sec-tight">
+    <div class="wrap">
+      <GetOnWall />
+      <h2 class="sr">{s.title}</h2>
+      {fits.length ? <div class="wall">{fits.map(f => <FitTile fit={f} />)}</div> : <p class="muted wall-empty">{s.empty}</p>}
+    </div>
+  </section>
+</Base>

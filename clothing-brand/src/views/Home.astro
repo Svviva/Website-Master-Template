@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
+import FitTile from '../components/FitTile.astro';
+import GetOnWall from '../components/GetOnWall.astro';
 import site from '../data/site.json';
 import { CATEGORIES } from '../content.config';
 import { brand, t, waLink } from '../i18n';
@@ -13,6 +15,7 @@ const wa = waLink(s.waEnquiry(brand()));
 const nextDate = site.nextDropDate ? new Date(site.nextDropDate) : null;
 const showCountdown = !!nextDate && !isNaN(+nextDate) && +nextDate > Date.now();
 const notify = waLink(s.waNotify(brand(), site.nextDropName));
+const fits = (await getCollection('fits')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
 const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], ['Snapchat', site.snapchatUrl], ['X', site.twitterUrl]].filter(([, u]) => u);
 ---
 <Base>
@@ -82,6 +85,17 @@ const socials = [['Instagram', site.instagramUrl], ['TikTok', site.tiktokUrl], [
       <ol class="steps">
         {s.how.map(([h, p], i) => <li class="reveal"><span class="step-n">0{i + 1}</span><h3>{h}</h3><p class="muted">{p}</p></li>)}
       </ol>
+    </div>
+  </section>
+
+  <section class="sec sec-alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="display-sm">{s.fitsPage.homeTitle}</h2>
+        <a class="link" href="/fits/">{s.fitsPage.seeWall} →</a>
+      </div>
+      {fits.length > 0 && <div class="wall wall-row">{fits.map(f => <FitTile fit={f} />)}</div>}
+      <GetOnWall compact />
     </div>
   </section>
 

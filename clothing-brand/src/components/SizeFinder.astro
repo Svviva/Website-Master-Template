@@ -1,0 +1,160 @@
+---
+// "Find my size" quiz. On a product page it opens as a dialog and can select the suggested size;
+// on the FAQ page it renders inline and lets the customer choose tops or bottoms.
+import { SIZE_FINDER, t } from '../i18n';
+interface Props {
+  /** 'tops' | 'bottoms' for a product page; 'any' shows a tops/bottoms switch (FAQ page). */
+  mode: 'tops' | 'bottoms' | 'any';
+  /** Sizes this product is made in (product page only). */
+  available?: string[];
+  inline?: boolean;
+  id: string;
+}
+const { mode, available = [], inline = false, id } = Astro.props;
+const s = t.sf;
+const cfg = { ...SIZE_FINDER, available, s: { notes: s.notes, missing: s.missing, shopTops: s.shopTops, shopBottoms: s.shopBottoms } };
+const start = mode === 'bottoms' ? 'bottoms' : 'tops';
+const Tag = inline ? 'div' : 'dialog';
+---
+<Tag class={inline ? 'sf sf-inline' : 'sf sf-dialog'} id={id} aria-labelledby={`${id}-title`} data-cfg={JSON.stringify(cfg)} data-inline={inline ? '1' : undefined}>
+  <form class="sf-form" novalidate>
+    <div class="sf-head">
+      <h2 id={`${id}-title`} class="display-sm">{s.title}</h2>
+      {!inline && <button class="icon-btn" type="button" data-sf-close aria-label={s.close}>✕</button>}
+    </div>
+
+    {mode === 'any' && (
+      <fieldset>
+        <legend>{s.what}</legend>
+        <div class="sizes">
+          <label class="size"><input type="radio" name="kind" value="tops" checked /><span>{s.tops}</span></label>
+          <label class="size"><input type="radio" name="kind" value="bottoms" /><span>{s.bottoms}</span></label>
+        </div>
+      </fieldset>
+    )}
+    {mode !== 'any' && <input type="hidden" name="kind" value={start} />}
+
+    <fieldset data-for="tops" hidden={start !== 'tops'}>
+      <legend>{s.usual}</legend>
+      <div class="sizes">
+        {SIZE_FINDER.tops.map(z => <label class="size"><input type="radio" name="usualTop" value={z} /><span>{z}</span></label>)}
+        <label class="size"><input type="radio" name="usualTop" value="unsure" /><span>{s.notSure}</span></label>
+      </div>
+    </fieldset>
+    <fieldset data-for="bottoms" hidden={start !== 'bottoms'}>
+      <legend>{s.usualWaist}</legend>
+      <div class="sizes">
+        {SIZE_FINDER.bottoms.map(z => <label class="size"><input type="radio" name="usualWaist" value={z} /><span>{z}</span></label>)}
+        <label class="size"><input type="radio" name="usualWaist" value="unsure" /><span>{s.notSure}</span></label>
+      </div>
+    </fieldset>
+
+    <div class="sf-body" data-body hidden>
+      <label class="field" data-for="tops"><span>{s.height}</span><input name="height" type="number" inputmode="numeric" min="120" max="230" placeholder="175" /></label>
+      <label class="field"><span>{s.weight}</span><input name="weight" type="number" inputmode="numeric" min="30" max="200" placeholder="70" /></label>
+    </div>
+
+    <fieldset data-for="tops" hidden={start !== 'tops'}>
+      <legend>{s.fit}</legend>
+      <div class="sizes">
+        {(['fitted', 'designed', 'baggy'] as const).map(k => <label class="size"><input type="radio" name="fit" value={k} checked={k === 'designed'} /><span>{s.fits[k]}</span></label>)}
+      </div>
+    </fieldset>
+
+    <button class="btn btn-block" type="submit">{s.go}</button>
+    <p class="form-msg" data-msg role="alert"></p>
+
+    <div class="sf-result" data-result hidden aria-live="polite">
+      <p class="sf-label">{s.result}</p>
+      <p class="sf-size" data-size></p>
+      <ul class="sf-notes" data-notes></ul>
+      {inline
+        ? <div class="row"><a class="btn btn-dark btn-sm" href="/shop/?cat=tees" data-shop>{s.shopTops}</a></div>
+        : <button class="btn btn-block" type="button" data-pick>{s.select}</button>}
+    </div>
+    <p class="small muted">{s.disclaimer}</p>
+  </form>
+</Tag>
+
+<script>
+  type Cfg = {
+    tops: string[]; bottoms: string[]; available: string[]; tallFromCm: number;
+    topsByWeight: [number, string][]; bottomsByWeight: [number, string][];
+    fitShift: Record<string, number>; s: { notes: Record<string, string>; missing: string; shopTops: string; shopBottoms: string };
+  };
+  document.querySelectorAll<HTMLElement>('.sf').forEach(root => {
+    const cfg: Cfg = JSON.parse(root.dataset.cfg || '{}');
+    const form = root.querySelector('form')!;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel) as T;
+    const val = (name: string) => (new FormData(form).get(name) as string | null) || '';
+    const kind = () => val('kind') as 'tops' | 'bottoms';
+
+    const sync = () => {
+      const k = kind();
+      root.querySelectorAll<HTMLElement>('[data-for]').forEach(el => (el.hidden = el.dataset.for !== k));
+      const unsure = val(k === 'tops' ? 'usualTop' : 'usualWaist') === 'unsure';
+      q('[data-body]').hidden = !unsure;
+      q('[data-result]').hidden = true;
+      q('[data-msg]').textContent = '';
+    };
+    form.addEventListener('change', sync);
+
+    const band = (bands: [number, string][], kg: number) => bands.reduce((acc, [from, z]) => (kg >= from ? z : acc), bands[0][1]);
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const k = kind();
+      const scale = k === 'tops' ? cfg.tops : cfg.bottoms;
+      const usual = val(k === 'tops' ? 'usualTop' : 'usualWaist');
+      const kg = parseFloat(val('weight')), cm = parseFloat(val('height'));
+      const notes: string[] = [];
+      let base = usual && usual !== 'unsure' ? usual : '';
+      if (!base) {
+        if (!(kg > 0)) { q('[data-msg]').textContent = cfg.s.missing; return; }
+        base = band(k === 'tops' ? cfg.topsByWeight : cfg.bottomsByWeight, kg);
+      }
+      let i = scale.indexOf(base);
+      if (k === 'tops') {
+        if (usual === 'unsure' && cm >= cfg.tallFromCm) { i++; notes.push(cfg.s.notes.tall); }
+        const fit = val('fit') || 'designed';
+        i += cfg.fitShift[fit] ?? 0;
+        if (fit !== 'designed') notes.push(cfg.s.notes[fit]);
+      }
+      i = Math.max(0, Math.min(scale.length - 1, i));
+      let size = scale[i];
+      // On a product page, snap to the nearest size this piece is actually made in.
+      if (cfg.available.length && !cfg.available.includes(size)) {
+        const avail = cfg.available.filter(z => scale.includes(z));
+        if (avail.length) {
+          size = avail.reduce((best, z) => Math.abs(scale.indexOf(z) - i) < Math.abs(scale.indexOf(best) - i) ? z : best, avail[0]);
+          notes.push(cfg.s.notes.closest);
+        }
+      }
+      q('[data-size]').textContent = size;
+      q('[data-notes]').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
+      const shop = root.querySelector<HTMLAnchorElement>('[data-shop]');
+      if (shop) {
+        shop.href = k === 'tops' ? '/shop/?cat=tees' : '/shop/?cat=bottoms';
+        shop.textContent = k === 'tops' ? cfg.s.shopTops : cfg.s.shopBottoms;
+      }
+      root.dataset.size = size;
+      q('[data-result]').hidden = false;
+      q('[data-result]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+
+    root.querySelector('[data-pick]')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('sizefinder:pick', { detail: root.dataset.size }));
+      (root as HTMLDialogElement).close?.();
+    });
+    root.querySelector('[data-sf-close]')?.addEventListener('click', () => (root as HTMLDialogElement).close());
+    root.addEventListener('click', e => { if (e.target === root && root.tagName === 'DIALOG') (root as HTMLDialogElement).close(); });
+    sync();
+  });
+
+  document.addEventListener('click', e => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sf-open]');
+    if (!b) return;
+    const d = document.getElementById(b.dataset.sfOpen || '') as HTMLDialogElement | null;
+    if (d && !d.open) d.showModal();
+  });
+</script>

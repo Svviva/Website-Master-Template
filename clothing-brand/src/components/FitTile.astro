@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import { t } from '../i18n';
+interface Props { fit: CollectionEntry<'fits'>; showProducts?: boolean }
+const { fit, showProducts = true } = Astro.props;
+const d = fit.data;
+const s = t.fitsPage;
+const products = showProducts ? (await getCollection('products')).filter(p => d.products.includes(p.id)) : [];
+const alt = d.placeholder ? s.placeholderText : `${d.handle || 'Customer'} wearing ${products.map(p => p.data.name).join(' and ') || 'the brand'}`;
+---
+<figure class={`fit reveal tone-${d.tone}${d.placeholder ? ' fit-ph' : ''}`}>
+  <div class="fit-img">
+    <img src={d.image} alt={alt} loading="lazy" width="600" height="750" />
+    {d.placeholder && <span class="tag tag-ph">{s.placeholder}</span>}
+  </div>
+  <figcaption>
+    {d.placeholder
+      ? <span class="muted">{s.placeholderText}</span>
+      : d.handle && (d.postUrl ? <a class="fit-handle" href={d.postUrl} target="_blank" rel="noopener">{d.handle}</a> : <span class="fit-handle">{d.handle}</span>)}
+    {d.caption && <span>{d.caption}</span>}
+    {products.length > 0 && <span class="fit-wearing">{s.wearing}: {products.map((p, i) => <>{i > 0 && ', '}<a href={`/shop/${p.id}/`}>{p.data.name}</a></>)}</span>}
+  </figcaption>
+</figure>

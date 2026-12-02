@@ -50,6 +50,22 @@ collections:
           - { label: "Caption (English)", name: "caption", widget: "string", required: false }
           - { label: "Background colour", name: "tone", widget: "select", options: ["bone", "gold", "red", "green", "dark"], default: "bone" }
           - { label: "Products in this look (file names, e.g. core-logo-hoodie)", name: "products", widget: "list", required: false }
+  - name: "fits"
+    label: "Fit pics wall"
+    folder: "clothing-brand/src/content/fits"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    identifier_field: handle
+    summary: "{{handle}} — {{date}}"
+    fields:
+      - { label: "Photo (only post pics you have permission to share)", name: "image", widget: "image" }
+      - { label: "Customer handle (e.g. @kofi.fits)", name: "handle", widget: "string", required: false }
+      - { label: "Caption", name: "caption", widget: "string", required: false }
+      - { label: "Link to their post", name: "postUrl", widget: "string", required: false }
+      - { label: "Products they're wearing (file names, e.g. core-logo-hoodie)", name: "products", widget: "list", required: false }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: "Background colour (for cut-out photos)", name: "tone", widget: "select", options: ["bone", "gold", "red", "green", "dark"], default: "bone" }
+      - { label: "Placeholder (sample tile)", name: "placeholder", widget: "boolean", default: false }
   - name: "settings"
     label: "Store settings"
     files:
@@ -71,6 +87,7 @@ collections:
           - { label: "TikTok URL", name: "tiktokUrl", widget: "string", required: false }
           - { label: "Snapchat URL", name: "snapchatUrl", widget: "string", required: false }
           - { label: "X (Twitter) URL", name: "twitterUrl", widget: "string", required: false }
+          - { label: "Fit pics hashtag (e.g. #YOURBRANDFITS)", name: "fitsHashtag", widget: "string", required: false }
           - { label: "Delivery info (English)", name: "deliveryInfo", widget: "text" }
           - { label: "Payment info (English)", name: "paymentInfo", widget: "text" }
           - { label: "Returns info (English)", name: "returnsInfo", widget: "text" }

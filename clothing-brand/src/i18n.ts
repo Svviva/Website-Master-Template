@@ -10,7 +10,7 @@ export const waLink = (text: string) => (waDigits() ? `https://wa.me/${waDigits(
 
 /** All the wording used across the site. */
 export const t = {
-  nav: { shop: 'Shop', new: 'New in', lookbook: 'Lookbook', about: 'About', faq: 'Size & FAQ', contact: 'Contact' },
+  nav: { shop: 'Shop', new: 'New in', lookbook: 'Lookbook', fits: 'Fits', about: 'About', faq: 'Size & FAQ', contact: 'Contact' },
   menu: 'Menu',
   skip: 'Skip to content',
   heroKicker: 'out now',
@@ -74,6 +74,31 @@ export const t = {
   lookbookTitle: 'Lookbook', lookbookIntro: 'The drops, the fits, the culture.', shopLook: 'Shop the look',
   search: 'Search', searchPh: 'Search hoodies, tees, cargos…', sort: 'Sort', noMatch: 'No pieces match your search.',
   sortOpts: { featured: 'Featured', priceAsc: 'Price: low to high', priceDesc: 'Price: high to low', name: 'Name A–Z' },
+  sf: {
+    open: 'Find my size', title: 'Find your size', what: 'What are you shopping for?', tops: 'Tops', bottoms: 'Bottoms',
+    usual: 'What size do you usually wear?', usualWaist: 'What waist size do you usually wear?', notSure: 'Not sure',
+    height: 'Height (cm)', weight: 'Weight (kg)', fit: 'How do you like it to fit?',
+    fits: { fitted: 'Closer fit', designed: 'Oversized (as designed)', baggy: 'Extra baggy' },
+    go: 'Get my size', result: 'We’d go with', select: 'Select this size', shopTops: 'Shop tops', shopBottoms: 'Shop bottoms',
+    notes: {
+      fitted: 'Our tops are cut oversized, so for a closer fit we took you one size down.',
+      baggy: 'We went one size up for extra room.',
+      tall: 'You’re tall, so we went one size up for extra length.',
+      closest: 'That exact size isn’t made in this piece, so this is the closest one.',
+    },
+    missing: 'Pick your usual size, or enter your height and weight.',
+    disclaimer: 'A suggestion based on our size chart. Still unsure? Ask us on WhatsApp before you order.',
+    close: 'Close',
+  },
+  fitsPage: {
+    title: 'Fit pics', intro: 'How you rep it. Fits from the community.', homeTitle: 'Fits from the streets',
+    seeWall: 'See the wall', wornByYou: 'Worn by you', wearing: 'Wearing', getOn: 'Get on the wall',
+    how: 'Send your fit pic on WhatsApp, or post it and tag us with',
+    consent: 'By sending a photo you agree we can share it on our website and socials. Ask us anytime and we’ll take it down.',
+    waMsg: (b: string) => `Hi ${b}! Here’s my fit pic for the wall 📸\nWearing: \nMy Instagram / TikTok handle: \n(photo attached)`,
+    placeholder: 'Placeholder', placeholderText: 'Customer fit pics show here',
+    empty: 'No fit pics yet. Be the first on the wall.', viewPost: 'View post',
+  },
   footerRights: 'All rights reserved.',
   madeIn: 'Proudly Ghanaian',
 };
@@ -86,3 +111,20 @@ export const SIZE_TABLE = [
   ['XL', '65', '76'],
   ['XXL', '68', '78'],
 ];
+
+/**
+ * Size finder rules — SAMPLE values. Tune them to how your pieces actually fit.
+ * Weight bands are "from this many kg"; the finder picks the last band the customer reaches.
+ */
+export const SIZE_FINDER = {
+  tops: ['S', 'M', 'L', 'XL', 'XXL'],
+  bottoms: ['28', '30', '32', '34', '36'],
+  topsByWeight: [[0, 'S'], [60, 'M'], [72, 'L'], [84, 'XL'], [96, 'XXL']] as [number, string][],
+  bottomsByWeight: [[0, '28'], [60, '30'], [68, '32'], [78, '34'], [90, '36']] as [number, string][],
+  tallFromCm: 185,
+  fitShift: { fitted: -1, designed: 0, baggy: 1 },
+};
+
+/** Which size finder a product category uses (none for accessories). */
+export const finderFor = (category: string): 'tops' | 'bottoms' | null =>
+  category === 'bottoms' ? 'bottoms' : category === 'accessories' ? null : 'tops';

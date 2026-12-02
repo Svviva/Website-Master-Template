@@ -38,4 +38,20 @@ const lookbook = defineCollection({
   }),
 });
 
-export const collections = { products, lookbook };
+const fits = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/fits' }),
+  schema: z.object({
+    image: z.string(),
+    // Customer's handle, e.g. "@kofi.fits". Only post photos you have permission to share.
+    handle: z.string().default(''),
+    caption: z.string().default(''),
+    postUrl: z.string().optional(),
+    products: z.array(z.string()).default([]),
+    date: z.coerce.date(),
+    tone: z.enum(['bone', 'gold', 'red', 'green', 'dark']).default('bone'),
+    // Sample tiles that ship with the template. Delete them once real fit pics arrive.
+    placeholder: z.boolean().default(false),
+  }),
+});
+
+export const collections = { products, lookbook, fits };

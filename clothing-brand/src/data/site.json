@@ -13,6 +13,7 @@
   "tiktokUrl": "",
   "snapchatUrl": "",
   "twitterUrl": "",
+  "fitsHashtag": "#YOURBRANDFITS",
   "deliveryInfo": "Delivery details go here, e.g. which cities and regions you deliver to, how long it takes and what it costs.",
   "returnsInfo": "Returns and exchange policy goes here, e.g. how many days, item condition and how to request a size swap.",
   "paymentInfo": "Payment options go here, e.g. Mobile Money (MoMo), bank transfer or cash on delivery.",

@@ -2,8 +2,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
+import SizeFinder from '../components/SizeFinder.astro';
+import FitTile from '../components/FitTile.astro';
+import GetOnWall from '../components/GetOnWall.astro';
 import site from '../data/site.json';
-import { brand, price, t, waDigits, waLink } from '../i18n';
+import { brand, price, t, waDigits, waLink, finderFor } from '../i18n';
 interface Props { product: CollectionEntry<'products'> }
 const { product } = Astro.props;
 const s = t;
@@ -14,7 +17,9 @@ const related = (await getCollection('products'))
   .filter(p => p.id !== product.id && !p.data.soldOut)
   .sort((a, b) => Number(b.data.category === d.category) - Number(a.data.category === d.category) || a.data.order - b.data.order)
   .slice(0, 4);
+const worn = (await getCollection('fits')).filter(f => f.data.products.includes(product.id)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
 const oneSize = d.sizes.length === 1;
+const finder = !oneSize && !d.soldOut ? finderFor(d.category) : null;
 const url = `/shop/${product.id}/`;
 const orderData = {
   wa: waDigits(),
@@ -78,7 +83,7 @@ const jsonLd = {
           )}
 
           <fieldset>
-            <legend>{s.size} <a class="link small" href="/faq/#sizes">{s.sizeGuide}</a></legend>
+            <legend>{s.size} <span class="legend-links">{finder && <button type="button" class="link small link-btn-inline" data-sf-open="size-finder">{s.sf.open}</button>}<a class="link small" href="/faq/#sizes">{s.sizeGuide}</a></span></legend>
             <div class="sizes">
               {d.sizes.map(z => <label class="size"><input type="radio" name="size" value={z} checked={oneSize} disabled={d.soldOut} /><span>{z}</span></label>)}
             </div>
@@ -112,6 +117,18 @@ const jsonLd = {
       </div>
     </div>
   </section>
+  {worn.length > 0 && (
+    <section class="sec sec-tight">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="display-sm">{s.fitsPage.wornByYou}</h2>
+          <a class="link" href="/fits/">{s.fitsPage.seeWall} →</a>
+        </div>
+        <div class="wall wall-row">{worn.map(f => <FitTile fit={f} showProducts={false} />)}</div>
+        <GetOnWall compact />
+      </div>
+    </section>
+  )}
   {related.length > 0 && (
     <section class="sec sec-alt">
       <div class="wrap">
@@ -120,6 +137,7 @@ const jsonLd = {
       </div>
     </section>
   )}
+  {finder && <SizeFinder mode={finder} available={d.sizes} id="size-finder" />}
 </Base>
 <script>
   const f = document.getElementById('order') as HTMLFormElement | null;
@@ -130,6 +148,11 @@ const jsonLd = {
     f.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(b => b.addEventListener('click', () => {
       qty.value = String(Math.min(10, Math.max(1, (+qty.value || 1) + Number(b.dataset.step))));
     }));
+    window.addEventListener('sizefinder:pick', e => {
+      const z = (e as CustomEvent<string>).detail;
+      const r = [...f.querySelectorAll<HTMLInputElement>('input[name=size]')].find(x => x.value === z && !x.disabled);
+      if (r) { r.checked = true; msg.textContent = ''; r.focus(); }
+    });
     f.addEventListener('change', e => {
       const el = e.target as HTMLInputElement;
       if (el.name === 'colour') document.getElementById('colour-name')!.textContent = el.value;
