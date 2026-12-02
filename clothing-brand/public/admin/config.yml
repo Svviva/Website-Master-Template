@@ -73,7 +73,8 @@ collections:
         label: "Brand & contact"
         file: "clothing-brand/src/data/site.json"
         fields:
-          - { label: "Brand name (English)", name: "brandName", widget: "string" }
+          - { label: "Brand name", name: "brandName", widget: "string" }
+          - { label: "Short name / handle (e.g. Hplc.est)", name: "shortName", widget: "string", required: false }
           - { label: "Tagline (English)", name: "tagline", widget: "string" }
           - { label: "Current drop name (English)", name: "dropName", widget: "string" }
           - { label: "Next drop name (English)", name: "nextDropName", widget: "string", required: false }
@@ -87,7 +88,7 @@ collections:
           - { label: "TikTok URL", name: "tiktokUrl", widget: "string", required: false }
           - { label: "Snapchat URL", name: "snapchatUrl", widget: "string", required: false }
           - { label: "X (Twitter) URL", name: "twitterUrl", widget: "string", required: false }
-          - { label: "Fit pics hashtag (e.g. #YOURBRANDFITS)", name: "fitsHashtag", widget: "string", required: false }
+          - { label: "Fit pics hashtag (e.g. #HYPELINCC)", name: "fitsHashtag", widget: "string", required: false }
           - { label: "Delivery info (English)", name: "deliveryInfo", widget: "text" }
           - { label: "Payment info (English)", name: "paymentInfo", widget: "text" }
           - { label: "Returns info (English)", name: "returnsInfo", widget: "text" }

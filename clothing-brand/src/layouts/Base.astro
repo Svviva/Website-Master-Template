@@ -15,7 +15,7 @@ const description = Astro.props.description || site.tagline;
 const fullTitle = title ? `${title} — ${b}` : `${b} — ${site.tagline}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const wa = waLink(t.waEnquiry(b));
-const storeLd = { '@context': 'https://schema.org', '@type': 'ClothingStore', name: b, description: site.tagline, ...(Astro.site ? { url: Astro.site.toString() } : {}), ...(site.email ? { email: site.email } : {}), sameAs: [site.instagramUrl, site.tiktokUrl, site.snapchatUrl, site.twitterUrl].filter(Boolean) };
+const storeLd = { '@context': 'https://schema.org', '@type': 'ClothingStore', name: b, alternateName: site.shortName, description: site.tagline, ...(Astro.site ? { url: Astro.site.toString() } : {}), ...(site.email ? { email: site.email } : {}), sameAs: [site.instagramUrl, site.tiktokUrl, site.snapchatUrl, site.twitterUrl].filter(Boolean) };
 const fonts = `https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap`;
 ---
 <!doctype html>

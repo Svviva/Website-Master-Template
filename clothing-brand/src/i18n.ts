@@ -1,6 +1,7 @@
 import site from './data/site.json';
 
 export const brand = () => site.brandName;
+export const shortName = () => site.shortName || site.brandName;
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 export const price = (n: number) => `${site.currency} ${fmt(n)}`;
