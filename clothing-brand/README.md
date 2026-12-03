@@ -1,6 +1,6 @@
 # Hypelincc (Hplc.est) website
 
-The online store for **Hypelincc** (short: **Hplc.est**), a Ghanaian streetwear brand for young people, built with Astro. Prices are in Ghana cedis (GH₵) and the colours follow the Ghana flag (gold, red, green, black), including an original kente-inspired stripe.
+The online store for **Hypelincc** (short: **Hplc.est**), a Ghanaian streetwear brand for young people, built with Astro. Prices are in Ghana cedis (GH₵) and the colours are the official Ghana flag colours (red `#CE1126`, gold `#FCD116`, green `#006B3F`, black star), used for the accents, an original kente-inspired stripe, and the flag itself (`src/components/GhanaFlag.astro`) next to "Proudly Ghanaian".
 Customers browse products, pick size, colour and quantity, and tap **Buy now on WhatsApp**. The order message is written for them. Customers can also collect several pieces in a bag and send them as one order. There is no online payment and no customer accounts.
 
 ## Pages

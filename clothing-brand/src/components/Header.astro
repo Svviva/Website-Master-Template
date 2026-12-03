@@ -1,5 +1,6 @@
 ---
 import site from '../data/site.json';
+import GhanaFlag from './GhanaFlag.astro';
 import { brand, shortName, t } from '../i18n';
 const s = t;
 const path = Astro.url.pathname;
@@ -13,7 +14,7 @@ const nav = [
 ];
 const ticker = [shortName(), s.ticker[0] + ' — ' + site.dropName, s.ticker[1], s.ticker[2], s.ticker[3]];
 ---
-<div class="ticker" aria-hidden="true"><div class="ticker-track">{[0, 1, 2, 3].map(() => ticker.map(x => <span>{x}<i>✦</i></span>))}</div></div>
+<div class="ticker" aria-hidden="true"><div class="ticker-track">{[0, 1, 2, 3].map(() => ticker.map(x => <span>{x === s.ticker[2] && <GhanaFlag height={11} />}{x}<i>✦</i></span>))}</div></div>
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="logo" href="/">{brand()}</a>

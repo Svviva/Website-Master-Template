@@ -1,0 +1,13 @@
+---
+// Flag of Ghana: equal horizontal bands of red, gold and green (2:3),
+// with a black five-pointed star centred in the gold band.
+interface Props { height?: number; class?: string; title?: string }
+const { height = 14, class: cls = '', title } = Astro.props;
+const width = Math.round(height * 1.5);
+---
+<svg class={`gh-flag ${cls}`} width={width} height={height} viewBox="0 0 450 300" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'}>
+  <rect width="450" height="100" fill="#CE1126" />
+  <rect y="100" width="450" height="100" fill="#FCD116" />
+  <rect y="200" width="450" height="100" fill="#006B3F" />
+  <polygon fill="#000" points="225,100 236.23,134.55 272.55,134.55 243.17,155.9 254.39,190.45 225,169.1 195.61,190.45 206.83,155.9 177.45,134.55 213.77,134.55" />
+</svg>

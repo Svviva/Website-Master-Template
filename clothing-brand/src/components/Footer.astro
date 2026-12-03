@@ -1,5 +1,6 @@
 ---
 import site from '../data/site.json';
+import GhanaFlag from './GhanaFlag.astro';
 import { brand, shortName, t, waLink } from '../i18n';
 const s = t;
 const socials = [
@@ -16,7 +17,7 @@ const socials = [
     <p class="ftr-big" aria-hidden="true">{brand()}</p>
     <p class="ftr-short">{shortName()}</p>
     <div class="ftr-grid">
-      <div><p class="muted">{site.tagline}</p><p class="made-in"><span class="kente kente-sm" aria-hidden="true"></span>{s.madeIn}</p></div>
+      <div><p class="muted">{site.tagline}</p><p class="made-in"><GhanaFlag height={16} title="Flag of Ghana" />{s.madeIn}</p></div>
       <ul>
         <li><a href="/shop/">{s.nav.shop}</a></li>
         <li><a href="/lookbook/">{s.nav.lookbook}</a></li>
